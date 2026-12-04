@@ -81,6 +81,18 @@ test("el editor solo sirve borradores por loopback y guarda, renderiza y entrega
   assert.equal(existsSync(join(root, "content/blog", `${slug}.md`)), false);
   assert.equal((await post({ ...saved, originalSlug: slug, revision: "anticuada" })).status, 400);
   assert.equal((await post({ ...saved, originalSlug: slug, meta: { ...saved.meta, slug: "otro-slug" } })).status, 400);
+  const update = { ...saved, originalSlug: slug };
+  assert.equal((await post({ ...update, coverIndex: 1 })).status, 400);
+  assert.equal((await post({ ...update, coverIndex: 9 })).status, 400);
+  assert.equal((await post({ ...update, meta: { ...saved.meta, cover: saved.files[1].sha256 } })).status, 400);
+
+  const legacyHtml = await (await fetch(`${origin}/preview?slug=${slug}`)).text();
+  assert.match(legacyHtml, /og-es-v1\.jpg/);
+  assert.match(legacyHtml, /<li><img /);
+  const covered = await (await post({ ...update, coverIndex: 0 })).json();
+  assert.equal(covered.meta.cover, saved.files[0].sha256);
+  assert.deepEqual(store.read(slug), covered);
+
   const preview = await fetch(`${origin}/preview?slug=${slug}`);
   const html = await preview.text();
   assert.match(html, /noindex/);
@@ -88,6 +100,15 @@ test("el editor solo sirve borradores por loopback y guarda, renderiza y entrega
   assert.match(html, /<strong>destacado<\/strong>/);
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /alt="Imagen &quot;principal&quot;"/);
+  const imagePath = `/${attachmentPath(slug, saved.files[0])}`;
+  assert.ok(html.includes(`<meta property="og:image" content="https://legalprevent.com${imagePath}"`));
+  assert.ok(html.includes(`<meta name="twitter:image" content="https://legalprevent.com${imagePath}"`));
+  assert.match(html, /<meta property="og:image:type" content="image\/png"/);
+  assert.match(html, /<meta name="twitter:image:alt" content="Imagen &quot;principal&quot;"/);
+  assert.doesNotMatch(html, /og:image:(width|height)/);
+  assert.equal(html.split(`src="${imagePath}"`).length, 2);
+  assert.ok(html.indexOf("<h1>") < html.indexOf(`src="${imagePath}"`));
+  assert.ok(html.indexOf(`src="${imagePath}"`) < html.indexOf("<article"));
   assert.match(html, /Guía descargable \(PDF\)/);
   for (const file of saved.files) {
     const asset = await fetch(`${origin}/${attachmentPath(slug, file)}`);
@@ -95,6 +116,10 @@ test("el editor solo sirve borradores por loopback y guarda, renderiza y entrega
     assert.deepEqual(Buffer.from(await asset.arrayBuffer()), Buffer.from(file.data, "base64"));
     if (file.extension === "pdf") assert.equal(asset.headers.get("content-disposition"), "attachment");
   }
+  const cleared = await (await post({ ...covered, originalSlug: slug, coverIndex: null })).json();
+  assert.equal(cleared.meta.cover, undefined);
+  assert.deepEqual(cleared.files, saved.files);
+  assert.match(await (await fetch(`${origin}/preview?slug=${slug}`)).text(), /<li><img /);
   assert.equal(publicationPlan(root).html.size, 0);
 });
 
@@ -102,7 +127,7 @@ test("preparar un PR exige firma válida y rechaza adjuntos alterados", async (t
   const root = repoFixture(t);
   const { key, fingerprint } = signingKey(root);
   const store = draftStore(root);
-  const saved = store.save(article());
+  const saved = store.save({ ...article(), coverIndex: 0 });
   stageForSignature(root, slug, store);
   assert.throws(() => preparePullRequest(root, slug, ""), /FINGERPRINT/);
   assert.throws(() => preparePullRequest(root, slug, fingerprint), /aprobación firmada/);
@@ -120,6 +145,15 @@ test("preparar un PR exige firma válida y rechaza adjuntos alterados", async (t
   assert.match(sitemap, /<loc>https:\/\/legalprevent\.com\/blog\/articulo-editor\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/legalprevent\.com\/diagnostico\/<\/loc>/);
   assert.match(readFileSync(join(root, ".github/pages-allowlist.txt"), "utf8"), new RegExp(saved.files[0].sha256));
+  const generated = readFileSync(join(root, "blog", slug, "index.html"), "utf8");
+  assert.ok(generated.includes(`content="https://legalprevent.com/${attachmentPath(slug, saved.files[0])}"`));
+  const source = join(root, "content/blog", `${slug}.md`);
+  const signedSource = readFileSync(source, "utf8");
+  writeFileSync(source, signedSource.replace(JSON.stringify(saved.files[0].label), JSON.stringify("Portada actualizada")));
+  assert.throws(() => preparePullRequest(root, slug, fingerprint), /aprobación firmada/);
+  writeFileSync(source, signedSource.replace(/^  "cover": "[a-f0-9]+",\n/m, ""));
+  assert.throws(() => preparePullRequest(root, slug, fingerprint), /aprobación firmada/);
+  writeFileSync(source, signedSource);
   writeFileSync(target, Buffer.concat([original, Buffer.from("bytes sustituidos")]));
   assert.throws(() => preparePullRequest(root, slug, fingerprint), /huella/);
 });

@@ -71,6 +71,14 @@ export function draftStore(root, directory = git(root, "rev-parse", "--path-form
       const bytes = Buffer.from(data, "base64");
       return { ...describeAttachment(extension, label, bytes), data: bytes.toString("base64") };
     });
+    if (input.coverIndex !== undefined) {
+      delete fields.cover;
+      if (input.coverIndex !== null) {
+        const image = Number.isInteger(input.coverIndex) && files[input.coverIndex];
+        if (!image || image.extension === "pdf") throw new Error("Selecciona una imagen adjunta como portada.");
+        fields.cover = image.sha256;
+      }
+    }
     const date_published = previous?.meta.date_published ?? fields.date_published;
     const draft = {
       meta: { ...fields, date_published, review_status: "draft" },

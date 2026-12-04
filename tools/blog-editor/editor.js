@@ -3,6 +3,7 @@ const metadataFields = ["title", "description", "slug", "date_published", "date_
 const structuredFields = ["citations", "sources"];
 let draft;
 let dirty = false;
+let coverFile;
 
 function status(message, error = false) {
   field("status").textContent = message;
@@ -35,7 +36,16 @@ function showPreview() {
   field("preview").src = draft.meta.slug ? `/preview?slug=${encodeURIComponent(draft.meta.slug)}` : "about:blank";
 }
 
+function showCoverOptions() {
+  const options = draft.files.flatMap((file, index) => file.extension === "pdf" ? [] : [
+    new Option(file.label || `Imagen adjunta ${index + 1} (${file.extension.toUpperCase()})`, index),
+  ]);
+  field("cover").replaceChildren(new Option("Sin portada", ""), ...options);
+  field("cover").value = coverFile ? String(draft.files.indexOf(coverFile)) : "";
+}
+
 function showFiles() {
+  showCoverOptions();
   field("files").replaceChildren(...draft.files.map((file, index) => {
     const item = document.createElement("li");
     const label = document.createElement("label");
@@ -44,11 +54,15 @@ function showFiles() {
     input.required = true;
     input.maxLength = 200;
     input.value = file.label;
-    input.addEventListener("input", () => { file.label = input.value; });
+    input.addEventListener("input", () => {
+      file.label = input.value;
+      showCoverOptions();
+    });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Quitar adjunto";
     remove.addEventListener("click", () => {
+      if (coverFile === file) coverFile = undefined;
       draft.files.splice(index, 1);
       dirty = true;
       showFiles();
@@ -70,6 +84,7 @@ async function openDraft(slug) {
   draft = slug
     ? await request(`/api/draft?slug=${encodeURIComponent(slug)}`)
     : { meta: { date_published: today, date_modified: today }, body: "", files: [] };
+  coverFile = draft.files.find((file) => file.sha256 && file.sha256 === draft.meta.cover);
   for (const id of metadataFields) field(id).value = draft.meta[id] ?? "";
   for (const id of structuredFields) field(id).value = JSON.stringify(draft.meta[id] ?? [], null, 2);
   field("slug").readOnly = Boolean(slug);
@@ -95,6 +110,10 @@ async function run(action) {
 }
 
 field("slug").addEventListener("input", canonical);
+field("cover").addEventListener("change", (event) => {
+  coverFile = draft.files[event.target.value];
+  dirty = true;
+});
 field("article").addEventListener("input", () => { dirty = true; });
 field("open").addEventListener("click", () => {
   if (dirty && !confirm("¿Abrir otro artículo y descartar los cambios sin guardar?")) return;
@@ -144,8 +163,11 @@ field("article").addEventListener("submit", (event) => {
     }
     draft = await request("/api/draft", {
       meta, body: field("body").value, files: draft.files,
+      coverIndex: coverFile ? draft.files.indexOf(coverFile) : null,
       originalSlug: draft.meta.slug, revision: draft.revision ?? null,
     });
+    coverFile = draft.files.find((file) => file.sha256 === draft.meta.cover);
+    showFiles();
     dirty = false;
     field("slug").readOnly = true;
     field("date_published").readOnly = true;
