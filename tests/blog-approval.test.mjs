@@ -141,3 +141,12 @@ test("githubClient usa solo GET de lectura, pagina y falla ante respuestas no v�
   await assert.rejects(githubClient("o/r", "t", async () => ({ ok: false, status: 403 })).getReviews(1), /403/);
   await assert.rejects(githubClient("o/r", "t", async () => ({ ok: true, json: async () => ({}) })).getReviews(1), /inesperada/);
 });
+
+test("el autor puede aprobar mediante una revisión explícita vinculada al hash y al commit", async () => {
+  const explicit = { ...review("COMMENTED"), body: `Apruebo publicar tema-real ${hash}` };
+  assert.equal((await verify(article(), { client: client({ reviews: [explicit] }) })).ok, true);
+  assert.equal((await verify(article(), { headSha: SHA_B, client: client({ reviews: [explicit] }) })).ok, false);
+  assert.equal((await verify(article(), { client: client({ reviews: [{ ...explicit, user: { login: "ajeno" } }] }) })).ok, false);
+  assert.equal((await verify(article(), { client: client({ reviews: [{ ...explicit, body: "Apruebo otro artículo" }] }) })).ok, false);
+  assert.equal((await verify(article(), { client: client({ reviews: [explicit, review("DISMISSED")] }) })).ok, false);
+});

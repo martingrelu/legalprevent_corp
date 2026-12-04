@@ -1,14 +1,12 @@
 // Verifica que cada artículo aprobado tiene una aprobación REAL, no solo un campo de texto.
 // Solo lectura: no escribe en el repositorio ni en GitHub. El modo se elige en seo-engine/approvers.json:
 //
-//   "signature" (por defecto, el que usa CI): aprobación individual con firma SSH desprendida sobre el
-//     SHA-256 del contenido (seo-engine/approval-signature.mjs). Offline: sin red ni tokens. Necesita la
-//     variable BLOG_APPROVER_FINGERPRINT (huella fijada fuera del repositorio).
-//   "pr-review" (opcional, para un segundo revisor): lo descrito a continuación.
-//
+// Las nuevas publicaciones usan revisiones de GitHub. La primera publicación conserva
+// su aprobación histórica firmada.
 // Modelo "pr-review" (aprobación ligada al SHA de la cabeza de la PR):
 //   - El autor deja el artículo con review_status "approved" y approval { pr, content_sha256 }.
-//   - La aprobación es la revisión "Approve" del responsable (seo-engine/approvers.json) en la PR
+//   - La aprobación es una revisión "Approve" o una revisión con el texto explícito
+//     "Apruebo publicar <slug> <sha256>" del responsable en la PR
 //     approval.pr. Es válida solo si:
 //       1. su ÚLTIMA revisión decisiva (APPROVED / CHANGES_REQUESTED / DISMISSED) es APPROVED;
 //       2. el contenido del artículo en el commit que aprobó (review.commit_id) tiene el hash
@@ -27,10 +25,11 @@ import { contentHash, loadArticles, parseRaw } from "./blog-render.mjs";
 
 const DECISIVE = ["APPROVED", "CHANGES_REQUESTED", "DISMISSED"];
 
-export function latestDecisiveReview(reviews, reviewerLogin) {
+export function latestDecisiveReview(reviews, reviewerLogin, approvalText) {
   const wanted = String(reviewerLogin).toLowerCase();
   return reviews
-    .filter((review) => review?.user?.login?.toLowerCase() === wanted && DECISIVE.includes(review.state))
+    .filter((review) => review?.user?.login?.toLowerCase() === wanted && (DECISIVE.includes(review.state) ||
+      (approvalText && review.state === "COMMENTED" && review.body?.trim() === approvalText)))
     .at(-1);
 }
 
@@ -43,9 +42,9 @@ export async function verifyArticle(article, { client, reviewerLogin, currentPr,
   if (meta.review_status !== "approved" || !approval) return fail("el artículo no está aprobado");
   try {
     const reviews = await client.getReviews(approval.pr);
-    const latest = latestDecisiveReview(reviews, reviewerLogin);
+    const latest = latestDecisiveReview(reviews, reviewerLogin, `Apruebo publicar ${meta.slug} ${approval.content_sha256}`);
     if (!latest) return fail(`${reviewerLogin} no ha revisado la PR #${approval.pr}`);
-    if (latest.state !== "APPROVED") return fail(`la última revisión de ${reviewerLogin} es ${latest.state}`);
+    if (!["APPROVED", "COMMENTED"].includes(latest.state)) return fail(`la última revisión de ${reviewerLogin} es ${latest.state}`);
     if (!/^[0-9a-f]{40}$/.test(latest.commit_id ?? "")) return fail("la revisión no indica un commit válido");
     const { meta: reviewedMeta, body } = parseRaw(
       await client.getFile(`content/blog/${meta.slug}.md`, latest.commit_id),
@@ -118,13 +117,34 @@ if (isMain && (approvers.mode ?? "signature") === "signature") {
   process.exit(results.some((result) => !result.ok) ? 1 : 0);
 }
 
-// Modo opcional "pr-review": revisión APPROVED en la PR (necesita GITHUB_TOKEN con lectura de PR).
+// Toda publicación nueva o revisada usa GitHub. Solo la versión histórica ya publicada
+// conserva su aprobación SSH y la huella pública fijada originalmente.
+const HISTORICAL = {
+  slug: "obligaciones-legales-pyme-espana-2026",
+  sha256: "fa41c7645b47afe3e8f5ae8ac8ef5f345cf08ddeaaf04aa13da77712a91d19e9",
+};
+
+export async function verifyRepositoryApprovals({ root, reviewerLogin, client, currentPr, headSha, pinnedFingerprint }) {
+  const approved = loadArticles(resolve(root, "content/blog")).filter(({ meta }) => meta.review_status === "approved");
+  const results = [];
+  for (const article of approved) {
+    const { meta, body } = article;
+    const historical = !meta.approval && meta.slug === HISTORICAL.slug &&
+      contentHash(meta, body) === HISTORICAL.sha256;
+    const result = historical
+      ? verifySignedApprovals({ root, identity: reviewerLogin, pinnedFingerprint, slug: meta.slug })[0]
+      : await verifyArticle(article, { client, reviewerLogin, currentPr, headSha });
+    results.push({ ...result, slug: meta.slug });
+  }
+  return results;
+}
+
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const { reviewer_github: reviewerLogin } = approvers;
   const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token, PR_NUMBER, HEAD_SHA: headSha } = process.env;
   if (!repo || !token) {
-    console.error("Faltan GITHUB_REPOSITORY o GITHUB_TOKEN");
+    console.error("Faltan GITHUB_REPOSITORY o el token de lectura de GitHub Actions");
     process.exit(2);
   }
   const currentPr = PR_NUMBER ? Number(PR_NUMBER) : undefined;
@@ -132,14 +152,11 @@ if (isMain) {
     console.error("PR_NUMBER requiere HEAD_SHA (40 caracteres hexadecimales)");
     process.exit(2);
   }
-  const client = githubClient(repo, token);
-  const approved = loadArticles(resolve(root, "content/blog")).filter(({ meta }) => meta.review_status === "approved");
-  let failed = 0;
-  for (const article of approved) {
-    const result = await verifyArticle(article, { client, reviewerLogin, currentPr, headSha });
-    console.log(`${result.ok ? "OK   " : "ERROR"} ${article.meta.slug}: ${result.reason}`);
-    if (!result.ok) failed++;
-  }
-  if (!approved.length) console.log("Sin artículos aprobados: nada que verificar.");
-  process.exit(failed ? 1 : 0);
+  const results = await verifyRepositoryApprovals({
+    root, reviewerLogin, client: githubClient(repo, token), currentPr, headSha,
+    pinnedFingerprint: process.env.BLOG_APPROVER_FINGERPRINT,
+  });
+  for (const result of results) console.log(`${result.ok ? "OK   " : "ERROR"} ${result.slug}: ${result.reason}`);
+  if (!results.length) console.log("Sin artículos aprobados: nada que verificar.");
+  process.exit(results.some((result) => !result.ok) ? 1 : 0);
 }

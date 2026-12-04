@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Editor del blog · LegalPrevent</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script type="module" src="/editor.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Editor del blog</h1>
+      <p>LegalPrevent · Edición local</p>
+    </header>
+    <div class="toolbar">
+      <label>Artículo <select id="articles"><option value="">Nuevo artículo</option></select></label>
+      <button id="open" type="button">Abrir</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="workspace">
+      <form id="article">
+        <fieldset id="fields" disabled>
+          <label>Título <input id="title" required></label>
+          <label>Descripción SEO <textarea id="description" rows="2" required></textarea></label>
+          <label>Identificador de la URL <input id="slug" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+          <p>URL pública: <output id="canonical"></output></p>
+          <div class="dates">
+            <label>Fecha de publicación <input id="date_published" type="date" required></label>
+            <label>Última modificación <input id="date_modified" type="date" required></label>
+          </div>
+          <label>Artículo en Markdown <textarea id="body" rows="17" required></textarea></label>
+          <details>
+            <summary>Citas y fuentes oficiales</summary>
+            <label>Citas verificables (JSON) <textarea id="citations" rows="8"></textarea></label>
+            <label>Fuentes visibles (JSON) <textarea id="sources" rows="5"></textarea></label>
+          </details>
+          <section aria-labelledby="attachments-title">
+            <h2 id="attachments-title">Archivos adjuntos</h2>
+            <p>Hasta cinco JPEG, PNG, WebP o PDF de 8 MiB cada uno.</p>
+            <label>Añadir archivos <input id="upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple></label>
+            <label>Imagen de portada <select id="cover"></select></label>
+            <ul id="files"></ul>
+          </section>
+          <button type="submit">Guardar y previsualizar</button>
+          <details id="publication" hidden>
+            <summary>Preparar la publicación</summary>
+            <p>Ejecuta estos comandos desde tu rama editorial. El responsable jurídico firma en su terminal. El último comando necesita la huella pública configurada en GitHub Actions.</p>
+            <pre id="commands"></pre>
+          </details>
+        </fieldset>
+      </form>
+      <section class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Vista previa</h2>
+        <iframe id="preview" title="Vista previa del artículo" sandbox="allow-downloads allow-same-origin" hidden></iframe>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

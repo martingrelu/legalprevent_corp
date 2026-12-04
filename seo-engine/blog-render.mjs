@@ -18,6 +18,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { attachmentPath, attachmentType, validateAttachments } from "./blog-attachments.mjs";
+import { publicationMetadata } from "./blog-publication.mjs";
 
 export const BASE = "https://legalprevent.com";
 export const AUTHOR = "Equipo editorial de LegalPrevent";
@@ -140,6 +142,8 @@ export function validate(meta, body, { file = "(fuente)", today = todayUtc() } =
   } else if ("approval" in meta || "approved_at" in meta) {
     fail("un artículo sin aprobar no puede llevar approval ni approved_at");
   }
+  if ("attachments" in meta) validateAttachments(meta.attachments);
+  if ("cover" in meta && !coverAttachment(meta)) fail("cover debe identificar una imagen adjunta por su SHA-256");
   assertLinks(body, file);
   for (const source of meta.sources ?? []) {
     if (!source.title) fail("cada fuente necesita title");
@@ -216,8 +220,13 @@ const footer = (up) => `    <footer class="site-footer">
       <p class="copyright">© <span data-year></span> LEGAL PREVENT. Todos los derechos reservados.</p>
     </footer>`;
 
+function coverAttachment(meta) {
+  return meta.attachments?.find(({ sha256, extension }) =>
+    sha256 === meta.cover && extension !== "pdf");
+}
+
 // Sin hreflang, sin selector de idioma y sin language.js: el blog solo existe en español.
-function page({ up, title, description, path, robots, jsonld, main }) {
+function page({ up, title, description, path, robots, jsonld, main, cover }) {
   const url = BASE + path;
   return `<!doctype html>
 <html lang="es">
@@ -233,12 +242,16 @@ function page({ up, title, description, path, robots, jsonld, main }) {
     <meta property="og:url" content="${url}" />
     <meta property="og:site_name" content="LegalPrevent" />
     <meta property="og:locale" content="es_ES" />
-    <meta property="og:image" content="${BASE}/assets/og/og-es-v1.jpg" />
+    ${cover ? `<meta property="og:image" content="${cover.url}" />
+    <meta property="og:image:type" content="${cover.type}" />
+    <meta property="og:image:alt" content="${escape(cover.alt)}" />` : `<meta property="og:image" content="${BASE}/assets/og/og-es-v1.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="LegalPrevent: prevención legal y cumplimiento normativo para empresas" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:alt" content="LegalPrevent: prevención legal y cumplimiento normativo para empresas" />`}
+    <meta name="twitter:card" content="summary_large_image" />${cover ? `
+    <meta name="twitter:image" content="${cover.url}" />
+    <meta name="twitter:image:alt" content="${escape(cover.alt)}" />` : ""}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -270,6 +283,15 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
         `          <li><a href="${escape(s.url)}" rel="noopener">${escape(s.title)}</a> — ${SOURCE_STATUSES[s.status]}. Consultada el ${longDate(s.consulted_at)}.</li>`
     )
     .join("\n");
+  const selected = coverAttachment(meta);
+  const coverPath = selected && `/${attachmentPath(meta.slug, selected)}`;
+  const attachments = (meta.attachments ?? []).filter((attachment) => attachment !== selected).map((attachment) => {
+    const href = `/${attachmentPath(meta.slug, attachment)}`;
+    const label = escape(attachment.label);
+    return attachment.extension === "pdf"
+      ? `<li><a href="${href}" download>${label} (PDF)</a></li>`
+      : `<li><img src="${href}" alt="${label}" loading="lazy" style="max-width:100%;height:auto" /></li>`;
+  }).join("\n          ");
   const graph = [
     {
       "@type": "Article",
@@ -311,7 +333,8 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
       <header class="legal-hero">
         <span class="section-label">Blog</span>
         <h1>${escape(meta.title)}</h1>
-        <p>${escape(meta.description)}</p>
+        <p>${escape(meta.description)}</p>${selected ? `
+        <img src="${coverPath}" alt="${escape(selected.label)}" style="max-width:100%;height:auto" />` : ""}
       </header>
 
       <section class="legal-card">
@@ -328,7 +351,14 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
 
       <article class="legal-card">
         ${renderBody(body)}
-      </article>${
+      </article>${attachments ? `
+
+      <section class="legal-card">
+        <h2>Archivos adjuntos</h2>
+        <ul class="legal-list">
+          ${attachments}
+        </ul>
+      </section>` : ""}${
         sources
           ? `\n\n      <section class="legal-card">\n        <h2>Fuentes oficiales</h2>\n        <ul class="legal-list">\n${sources}\n        </ul>\n      </section>`
           : ""
@@ -344,6 +374,7 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
     description: meta.description,
     path,
     robots: approved ? "" : "noindex",
+    cover: selected && { url: BASE + coverPath, type: attachmentType(selected.extension), alt: selected.label },
     jsonld: { "@context": "https://schema.org", "@graph": graph },
     main,
   });
@@ -438,6 +469,21 @@ export function checkOutput(root, files) {
   return drift;
 }
 
+export function publicationPlan(root) {
+  const articles = loadArticles(resolve(root, "content/blog"));
+  const html = renderAll(articles);
+  return { html, metadata: publicationMetadata(root, articles, html, BASE) };
+}
+
+export function checkPublication(root) {
+  const { html, metadata } = publicationPlan(root);
+  return [
+    ...checkOutput(root, html),
+    ...[...metadata].filter(([path, text]) => readFileSync(resolve(root, path), "utf8") !== text)
+      .map(([path]) => `Desfase: ${path}`),
+  ];
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -445,20 +491,18 @@ if (isMain) {
   if (hashIndex !== -1) {
     const { meta, body } = parseRaw(readFileSync(resolve(process.argv[hashIndex + 1]), "utf8"));
     console.log(contentHash(meta, body));
+  } else if (process.argv.includes("--check")) {
+    const drift = checkPublication(root);
+    drift.forEach((line) => console.error(line));
+    if (drift.length) process.exitCode = 1;
   } else {
     // La CLI nunca incluye fixtures: solo lee content/blog.
     const files = renderAll(loadArticles(resolve(root, "content/blog")));
-    if (process.argv.includes("--check")) {
-      const drift = checkOutput(root, files);
-      drift.forEach((line) => console.error(line));
-      if (drift.length) process.exit(1);
-    } else {
-      for (const [path, html] of files) {
-        const target = resolve(root, path);
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, html);
-        console.log(`Escrito: ${path}`);
-      }
+    for (const [path, html] of files) {
+      const target = resolve(root, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, html);
+      console.log(`Escrito: ${path}`);
     }
   }
 }

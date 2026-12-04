@@ -50,7 +50,10 @@ language.js
 
 # Blog: primer artículo (aprobado y firmado) y su índice
 blog/index.html
+blog/inspeccion-de-trabajo-pymes/index.html
 blog/obligaciones-legales-pyme-espana-2026/index.html
+assets/blog/inspeccion-de-trabajo-pymes/6c685b94c5fd503e1e9561fa9156817af3e0ce6f99b78311575f426d2fc0f75b.pdf
+assets/blog/inspeccion-de-trabajo-pymes/ee94cfcb832b88bacfd1ba9357c00730bf80a1bf6d02c881da840ec959274455.png
 
 # LP-WEB-2026 Entrega 2 · Public commercial pages only
 intelligence/index.html

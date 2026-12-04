@@ -48,6 +48,22 @@
       "added_at": "2026-10-21"
     },
     {
+      "id": "boe-l-23-2015",
+      "authority": "BOE",
+      "kind": "texto_consolidado",
+      "binding": "informativo",
+      "title": "Ley 23/2015, de 21 de julio, Ordenadora del Sistema de Inspección de Trabajo y Seguridad Social.",
+      "official_ref": {
+        "boe_id": "BOE-A-2015-8168",
+        "numero_oficial": "23/2015",
+        "eli": "https://www.boe.es/eli/es/l/2015/07/21/23"
+      },
+      "urls": {
+        "canonical": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-8168"
+      },
+      "added_at": "2026-12-04"
+    },
+    {
       "id": "boe-l-31-1995",
       "authority": "BOE",
       "kind": "texto_consolidado",

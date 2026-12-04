@@ -5,10 +5,11 @@
 // aprobados) · LIVE_ATTEMPTS (1..5, por defecto 3) · DRIFT_MAX_CITATIONS (1..200, por defecto 60) · DRIFT_OUT (ruta opcional para
 // guardar el informe JSON; en el workflow no se usa) · GITHUB_STEP_SUMMARY.
 // Salida: 0 todo OK · 1 revisión jurídica necesaria / sin comprobar / error interno · 3 solo inconclusos.
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadArticles } from "../blog-render.mjs";
 import { verifySignedApprovals } from "../approval-signature.mjs";
+import { githubClient, verifyRepositoryApprovals } from "../verify-approval.mjs";
 import { createBoeClient } from "../sources/adapters/boe.mjs";
 import { createWebClient } from "../sources/adapters/web.mjs";
 import { loadRegistry } from "../sources/verify-citations.mjs";
@@ -40,7 +41,14 @@ try {
     const registryPath = resolve(root, "content/sources/registry.json");
     if (!existsSync(registryPath)) throw new Error("falta content/sources/registry.json y hay artículos aprobados");
     const registry = loadRegistry(registryPath);
-    const signed = verifySignedApprovals({ root, identity: humanLogin(), pinnedFingerprint: process.env.BLOG_APPROVER_FINGERPRINT ?? "" });
+    const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token, BLOG_APPROVER_FINGERPRINT: pinnedFingerprint } = process.env;
+    const configPath = resolve(root, "seo-engine/approvers.json");
+    const mode = existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf8")).mode : "signature";
+    const signed = mode === "signature"
+      ? verifySignedApprovals({ root, identity: humanLogin(), pinnedFingerprint })
+      : await verifyRepositoryApprovals({
+        root, reviewerLogin: humanLogin(), client: repo && token ? githubClient(repo, token) : undefined, pinnedFingerprint,
+      });
     const approvals = new Map(signed.map((s) => [s.slug, { ok: s.ok, reason: s.reason }]));
 
     const result = await driftCheck({ articles: approved, approvals, registry, boe: createBoeClient(), web: createWebClient(), retry: { attempts }, maxCitations });
