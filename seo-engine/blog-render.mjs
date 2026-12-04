@@ -18,6 +18,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { attachmentPath, validateAttachments } from "./blog-attachments.mjs";
+import { publicationMetadata } from "./blog-publication.mjs";
 
 export const BASE = "https://legalprevent.com";
 export const AUTHOR = "Equipo editorial de LegalPrevent";
@@ -140,6 +142,7 @@ export function validate(meta, body, { file = "(fuente)", today = todayUtc() } =
   } else if ("approval" in meta || "approved_at" in meta) {
     fail("un artículo sin aprobar no puede llevar approval ni approved_at");
   }
+  if ("attachments" in meta) validateAttachments(meta.attachments);
   assertLinks(body, file);
   for (const source of meta.sources ?? []) {
     if (!source.title) fail("cada fuente necesita title");
@@ -270,6 +273,13 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
         `          <li><a href="${escape(s.url)}" rel="noopener">${escape(s.title)}</a> — ${SOURCE_STATUSES[s.status]}. Consultada el ${longDate(s.consulted_at)}.</li>`
     )
     .join("\n");
+  const attachments = (meta.attachments ?? []).map((attachment) => {
+    const href = `/${attachmentPath(meta.slug, attachment)}`;
+    const label = escape(attachment.label);
+    return attachment.extension === "pdf"
+      ? `<li><a href="${href}" download>${label} (PDF)</a></li>`
+      : `<li><img src="${href}" alt="${label}" loading="lazy" style="max-width:100%;height:auto" /></li>`;
+  }).join("\n          ");
   const graph = [
     {
       "@type": "Article",
@@ -328,7 +338,14 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
 
       <article class="legal-card">
         ${renderBody(body)}
-      </article>${
+      </article>${attachments ? `
+
+      <section class="legal-card">
+        <h2>Archivos adjuntos</h2>
+        <ul class="legal-list">
+          ${attachments}
+        </ul>
+      </section>` : ""}${
         sources
           ? `\n\n      <section class="legal-card">\n        <h2>Fuentes oficiales</h2>\n        <ul class="legal-list">\n${sources}\n        </ul>\n      </section>`
           : ""
@@ -438,6 +455,21 @@ export function checkOutput(root, files) {
   return drift;
 }
 
+export function publicationPlan(root) {
+  const articles = loadArticles(resolve(root, "content/blog"));
+  const html = renderAll(articles);
+  return { html, metadata: publicationMetadata(root, articles, html, BASE) };
+}
+
+export function checkPublication(root) {
+  const { html, metadata } = publicationPlan(root);
+  return [
+    ...checkOutput(root, html),
+    ...[...metadata].filter(([path, text]) => readFileSync(resolve(root, path), "utf8") !== text)
+      .map(([path]) => `Desfase: ${path}`),
+  ];
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -445,20 +477,18 @@ if (isMain) {
   if (hashIndex !== -1) {
     const { meta, body } = parseRaw(readFileSync(resolve(process.argv[hashIndex + 1]), "utf8"));
     console.log(contentHash(meta, body));
+  } else if (process.argv.includes("--check")) {
+    const drift = checkPublication(root);
+    drift.forEach((line) => console.error(line));
+    if (drift.length) process.exitCode = 1;
   } else {
     // La CLI nunca incluye fixtures: solo lee content/blog.
     const files = renderAll(loadArticles(resolve(root, "content/blog")));
-    if (process.argv.includes("--check")) {
-      const drift = checkOutput(root, files);
-      drift.forEach((line) => console.error(line));
-      if (drift.length) process.exit(1);
-    } else {
-      for (const [path, html] of files) {
-        const target = resolve(root, path);
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, html);
-        console.log(`Escrito: ${path}`);
-      }
+    for (const [path, html] of files) {
+      const target = resolve(root, path);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, html);
+      console.log(`Escrito: ${path}`);
     }
   }
 }

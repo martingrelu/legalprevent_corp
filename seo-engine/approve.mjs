@@ -15,6 +15,7 @@ import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import { readAttachment } from "./blog-attachments.mjs";
 import { approvalGate } from "./approval-gate.mjs";
 import { contentHash, parseSource } from "./blog-render.mjs";
 import { formatLiveItem } from "./sources/live-check.mjs";
@@ -83,6 +84,7 @@ export async function prepareApproval({ root, slug, identity, sha256, now = new 
   if (meta.review_status !== "approved") throw new Error('el artículo debe tener review_status "approved" antes de firmar');
   const today = nowTimestamp(now).slice(0, 10);
   if (meta.approved_at !== today) throw new Error(`approved_at debe ser la fecha de hoy (${today}) y es ${meta.approved_at}`);
+  for (const attachment of meta.attachments ?? []) readAttachment(root, slug, attachment);
   const result = await gate({ root, meta, body, identity, now, ...gateOptions });
   if (!result.ok) throw new Error(`no se firma: las citas no superan la verificación (${result.stage}):\n  - ${result.problems.join("\n  - ")}`);
   return { meta, body, sha256: actual, gate: result };
