@@ -37,9 +37,9 @@ const guia = () => ({
 const problemsFor = (entry) => registryProblems({ version: 1, sources: [entry] }, { today: TODAY });
 const reg = (patch) => problemsFor({ ...boe(), ...patch });
 
-test("el registro inicial es válido y cada fuente deriva su naturaleza jurídica de su tipo", () => {
-  assert.deepEqual(registryProblems(registry, { today: TODAY }), []);
-  assert.doesNotThrow(() => assertRegistry(registry, { today: TODAY }));
+test("el registro actual es válido y cada fuente deriva su naturaleza jurídica de su tipo", () => {
+  assert.deepEqual(registryProblems(registry), []);
+  assert.doesNotThrow(() => assertRegistry(registry));
   const boes = registry.sources.filter((entry) => entry.authority === "BOE");
   const web = registry.sources.filter((entry) => entry.authority !== "BOE");
   assert.ok(boes.length >= 6 && web.length >= 4);
