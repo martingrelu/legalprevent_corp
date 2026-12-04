@@ -185,8 +185,8 @@ export function evaluateApproval({ meta, body }, records, { allowedSigners, iden
 }
 
 // ---- Verificación de todo el repositorio ----------------------------------------------
-export function verifySignedApprovals({ root, identity, pinnedFingerprint, now = new Date() }) {
-  const articles = loadArticles(resolve(root, "content/blog")).filter(({ meta }) => meta.review_status === "approved");
+export function verifySignedApprovals({ root, identity, pinnedFingerprint, slug, now = new Date() }) {
+  const articles = loadArticles(resolve(root, "content/blog")).filter(({ meta }) => meta.review_status === "approved" && (!slug || meta.slug === slug));
   const signersFile = resolve(root, "seo-engine/allowed_signers");
   const allowedSigners = existsSync(signersFile) ? readFileSync(signersFile, "utf8") : "";
   return articles.map((article) => {

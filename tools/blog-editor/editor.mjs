@@ -140,20 +140,25 @@ export function preparePullRequest(root, slug, fingerprint) {
   branchForReview(root);
   assertSlug(slug);
   const config = JSON.parse(readFileSync(resolve(root, "seo-engine/approvers.json"), "utf8"));
-  if (config.mode !== "signature" || !fingerprint) throw new Error("Se necesita el modo de firma y BLOG_APPROVER_FINGERPRINT.");
-  const approvals = verifySignedApprovals({ root, identity: config.reviewer_github, pinnedFingerprint: fingerprint });
-  if (!approvals.some((approval) => approval.slug === slug)) throw new Error("El artículo no está preparado para la firma.");
-  const invalid = approvals.filter((approval) => !approval.ok);
-  if (invalid.length) throw new Error(invalid.map((approval) => `${approval.slug}: ${approval.reason}`).join("\n"));
+  if (config.mode === "signature") {
+    if (!fingerprint) throw new Error("Se necesita el modo de firma y BLOG_APPROVER_FINGERPRINT.");
+    const approvals = verifySignedApprovals({ root, identity: config.reviewer_github, pinnedFingerprint: fingerprint });
+    if (!approvals.some((approval) => approval.slug === slug)) throw new Error("El artículo no está preparado para la firma.");
+    const invalid = approvals.filter((approval) => !approval.ok);
+    if (invalid.length) throw new Error(invalid.map((approval) => `${approval.slug}: ${approval.reason}`).join("\n"));
+  }
   const plan = publicationPlan(root);
+  if (!plan.html.has(`blog/${slug}/index.html`)) throw new Error("Prepara el artículo antes de generar la publicación.");
   for (const [path, content] of [...plan.html, ...plan.metadata]) {
     const target = resolve(root, path);
     if (!existsSync(target) || readFileSync(target, "utf8") !== content) writeAtomic(target, content);
   }
   return [
     `PR: Publicar /blog/${slug}/`,
-    "Aprobación jurídica verificada. HTML, sitemap, lista de Pages y huellas de adjuntos comprobados.",
-    "Revisa git status y el diff. Incluye la fuente, el registro firmado, los adjuntos referenciados y la salida generada.",
+    config.mode === "signature"
+      ? "Aprobación jurídica verificada. HTML, sitemap, lista de Pages y huellas de adjuntos comprobados."
+      : "HTML, sitemap, lista de Pages y adjuntos comprobados. La aprobación se registra y verifica en GitHub.",
+    "Revisa git status y el diff. Incluye la fuente, los adjuntos y la salida generada.",
     "Abre el PR hacia main después de revisar los archivos. Fusionarlo activa el despliegue.",
   ].join("\n");
 }

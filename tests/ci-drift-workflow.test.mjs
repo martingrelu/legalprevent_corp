@@ -14,11 +14,11 @@ test("solo se dispara por calendario o a mano; nunca por PR, push ni comentarios
   assert.doesNotMatch(cron[0] + cron[1], /\*/, "no se ejecuta cada minuto ni cada hora");
 });
 
-test("permisos de solo lectura, sin secretos ni token de la API, y sin pasos que escriban", () => {
+test("permisos de solo lectura, con el token de lectura de Actions, y sin pasos que escriban", () => {
   assert.match(wf, /^permissions: \{\}/m);
   const perms = [...wf.matchAll(/^\s+([a-z-]+): (read|write|none)\s*$/gm)];
-  assert.deepEqual(perms.map((m) => [m[1], m[2]]), [["contents", "read"]]);
-  assert.doesNotMatch(wf, /secrets\.|github\.token|GITHUB_TOKEN|GH_TOKEN|id-token|environment:|: write\b|issues:|pull-requests|statuses|checks:|actions:|deployments|packages:/);
+  assert.deepEqual(perms.map((m) => [m[1], m[2]]), [["contents", "read"], ["pull-requests", "read"]]);
+  assert.doesNotMatch(wf, /secrets\.|GH_TOKEN|id-token|environment:|: write\b|issues:|statuses|checks:|actions:|deployments|packages:/);
   assert.doesNotMatch(wf, /git (push|commit|tag)|gh (issue|pr|api|release)|upload-artifact|create-issue|curl|wget/);
 });
 
@@ -32,7 +32,7 @@ test("solo ejecuta node sobre código del repositorio y una acción fijada por S
   assert.ok(runs.includes("node seo-engine/ci/check-drift.mjs"));
   for (const match of wf.matchAll(/run: (?:\|\n(?:\s{10}.*\n)+|.+\n)/g)) assert.doesNotMatch(match[0], /\$\{\{/);
   const expressions = [...wf.matchAll(/\$\{\{\s*([^}]+?)\s*\}\}/g)].map((m) => m[1]);
-  assert.deepEqual(expressions, ["vars.BLOG_APPROVER_FINGERPRINT"]);
+  assert.deepEqual(expressions, ["github.token", "vars.BLOG_APPROVER_FINGERPRINT"]);
   assert.match(wf, /timeout-minutes: \d+/);
   assert.doesNotMatch(wf, /LIVE_MODE|continue-on-error/);
 });
