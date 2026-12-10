@@ -11,7 +11,7 @@ Abre la dirección que aparece en la terminal. Puedes crear un artículo o abrir
 
 Los borradores se guardan en la carpeta privada de Git de esta copia de trabajo. Incluyen el texto y los archivos originales. Mantén una copia de ese directorio si necesitas conservarlos antes de borrar la copia de trabajo. El slug y la fecha inicial de publicación se fijan al guardar por primera vez. Para corregir un artículo publicado, ábrelo desde su slug existente y actualiza la fecha de modificación.
 
-El bloque de citas conserva el formato del [registro de fuentes](blog-sources.md). Introducir una cita en el editor no la verifica. Trabaja siempre con la vista previa y los archivos definitivos antes de pasar a la firma.
+El bloque de citas conserva el formato del [registro de fuentes](blog-sources.md). Introducir una cita en el editor no la verifica. Trabaja siempre con la vista previa y los archivos definitivos antes de solicitar la aprobación editorial.
 
 ## Actualizar el editor con borradores existentes
 
@@ -41,22 +41,11 @@ Si tienes cambios pendientes o Git indica que la rama ha divergido, detén la ac
    node tools/blog-editor/server.mjs stage mi-articulo
    ```
 
-   Este paso marca el candidato para el flujo de firma. Todavía necesita el registro firmado. La selección de portada y su texto alternativo forman parte de la huella del artículo. Si modificas la portada, el texto alternativo, la fuente o un adjunto, vuelve a preparar y revisar el candidato y firma la nueva huella.
-3. El responsable jurídico firma desde su terminal interactiva. El comando existente verifica las citas y pide confirmación explícita. Sigue el [procedimiento de aprobación](blog-approval.md) para configurar la clave o resolver citas pendientes.
-
-   ```sh
-   node seo-engine/approve.mjs mi-articulo
-   ```
-
-4. Con la huella pública configurada en GitHub Actions disponible en tu terminal como `BLOG_APPROVER_FINGERPRINT`, verifica la firma y prepara el HTML, el índice, el sitemap y la lista de Pages.
-
-   ```sh
-   node tools/blog-editor/server.mjs prepare-pr mi-articulo
-   node seo-engine/blog-render.mjs --check
-   ```
-
-   La preparación comprueba las firmas de los artículos aprobados y el contenido de cada adjunto contra su huella firmada. Los borradores siguen fuera de la salida pública.
-5. Revisa los cambios, crea el commit y abre un PR a `main` desde la rama editorial. El editor prepara los archivos y un resumen para el PR. Tú controlas cuándo se sube la rama y cuándo se fusiona. La fusión activa GitHub Pages.
+   La portada, el texto alternativo y los adjuntos forman parte de la huella del artículo.
+3. Genera el HTML, el índice, el sitemap y la lista de Pages con `node tools/blog-editor/server.mjs prepare-pr mi-articulo`.
+4. Abre el PR hacia `main` y añade al artículo el bloque `approval` con `pr` (el número del PR) y `content_sha256` (la salida de `node seo-engine/blog-render.mjs --hash content/blog/mi-articulo.md`). Sube el cambio.
+5. El responsable registra su aprobación en la pestaña **Files changed**, sobre la versión final del PR. Puede usar **Approve** o presentar una revisión **Comment** con el texto exacto `Apruebo publicar <slug> <sha256>`. Esto permite dejar constancia aunque su propia cuenta haya abierto el PR.
+6. Comprueba los controles automáticos de fuentes y aprobación antes de fusionar. La fusión activa GitHub Pages.
 
 Usa una rama editorial basada en `main` que ya incluya el editor. De ese modo el PR de contenido queda limitado al artículo, sus archivos y los cambios de publicación. Para pruebas locales:
 

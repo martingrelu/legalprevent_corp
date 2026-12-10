@@ -114,6 +114,8 @@
     }
   ],
   "approved_at": "2026-12-04"
+,
+  "approval": {"pr": 52, "content_sha256": "7596eb589d21588ae04a5070095be215a17d9e1880f51b43ba778128ad2aa9b1"}
 }
 ---
 

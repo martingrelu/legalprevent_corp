@@ -125,6 +125,9 @@ test("el editor solo sirve borradores por loopback y guarda, renderiza y entrega
 
 test("preparar un PR exige firma válida y rechaza adjuntos alterados", async (t) => {
   const root = repoFixture(t);
+  const configPath = join(root, "seo-engine/approvers.json");
+  const config = JSON.parse(readFileSync(configPath, "utf8"));
+  writeFileSync(configPath, JSON.stringify({ ...config, mode: "signature" }));
   const { key, fingerprint } = signingKey(root);
   const store = draftStore(root);
   const saved = store.save({ ...article(), coverIndex: 0 });

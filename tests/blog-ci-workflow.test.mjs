@@ -9,30 +9,19 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const ci = read(".github/workflows/blog-ci.yml");
 const jobBlock = (name) => ci.split(/^  (?=[a-z]+:\n)/m).find((block) => block.startsWith(`${name}:`));
 
-test("solo se dispara con pull_request y push a main (nunca pull_request_target ni eventos de revisión)", () => {
+test("se dispara con cambios de PR, revisiones y push a main", () => {
   assert.match(ci, /^on:\n  pull_request:\n/m);
   assert.match(ci, /^  push:\n    branches: \[main\]/m);
-  assert.doesNotMatch(ci, /pull_request_target|pull_request_review|workflow_run|workflow_dispatch|schedule:|issue_comment/);
+  assert.match(ci, /^  pull_request_review:\n    types: \[submitted, dismissed\]/m);
+  assert.doesNotMatch(ci, /pull_request_target|workflow_run|workflow_dispatch|schedule:|issue_comment/);
 });
 
-test("permisos: vacíos por defecto y solo contents: read en cada job (sin API de GitHub)", () => {
+test("solo el verificador tiene permiso para leer revisiones", () => {
   assert.match(ci, /^permissions: \{\}/m);
-  const allPermissions = [...ci.matchAll(/^\s+([a-z-]+): (read|write|none)\s*(?:#.*)?$/gm)];
-  assert.equal(allPermissions.length, 2);
-  for (const [, scope, level] of allPermissions) {
-    assert.equal(scope, "contents");
-    assert.equal(level, "read");
-  }
-  assert.doesNotMatch(ci, /: write\b|id-token|pull-requests|statuses|checks|actions:|deployments/);
-});
-
-test("no usa secretos ni token: solo la variable pública con la huella de la clave", () => {
-  assert.doesNotMatch(ci, /secrets\.|github\.token|GITHUB_TOKEN|GH_TOKEN/);
-  const references = [...ci.matchAll(/\$\{\{\s*([^}]+?)\s*\}\}/g)].map((m) => m[1]);
-  assert.deepEqual(references.sort(), ["github.event.pull_request.number || github.ref", "vars.BLOG_APPROVER_FINGERPRINT"]);
-  // La variable solo llega al paso de verificación, no al job de tests.
-  assert.doesNotMatch(jobBlock("tests"), /BLOG_APPROVER_FINGERPRINT|vars\./);
-  assert.match(jobBlock("approval"), /BLOG_APPROVER_FINGERPRINT: \$\{\{ vars\.BLOG_APPROVER_FINGERPRINT \}\}/);
+  assert.match(jobBlock("approval"), /contents: read\n      pull-requests: read/);
+  assert.doesNotMatch(jobBlock("tests"), /pull-requests:|github\.token/);
+  assert.doesNotMatch(ci, /: write\b|id-token|statuses|checks|actions:|deployments|secrets\./);
+  assert.match(jobBlock("approval"), /GITHUB_TOKEN: \$\{\{ github\.token \}\}/);
 });
 
 test("las acciones están fijadas por SHA, sin credenciales persistentes", () => {
@@ -71,5 +60,5 @@ test("producción no cambia: pages.yml sigue publicando solo la allowlist y esta
   const allowlist = read(".github/pages-allowlist.txt");
   assert.doesNotMatch(allowlist, /seo-engine|content\/|docs\/blog-approval|workflows\/blog-ci|approvals|allowed_signers/);
   const blogLines = allowlist.split("\n").filter((l) => /blog/.test(l) && !l.startsWith("#"));
-  assert.ok(blogLines.every((l) => l.startsWith("blog/")), "el blog solo entra como rutas blog/ generadas");
+  assert.ok(blogLines.every((l) => /^(?:blog\/|assets\/blog\/[a-z0-9-]+\/[0-9a-f]{64}\.(?:png|jpe?g|webp|pdf)$)/.test(l)), "solo se publican las páginas generadas y sus adjuntos con huella");
 });
