@@ -5,14 +5,19 @@
   "description": "Organiza la documentación laboral, asigna responsables y revisa nueve puntos con el checklist imprimible de LegalPrevent.",
   "date_published": "2026-12-10",
   "date_modified": "2026-12-10",
-  "review_status": "in_review",
+  "review_status": "approved",
   "attachments": [
     {
       "extension": "pdf",
       "sha256": "c56d8d587ac70a5538b8be30765c33ef4624f24ff4c9931b15dd1883e36301f3",
       "label": "Descargar el checklist de inspección de trabajo"
     }
-  ]
+  ],
+  "approved_at": "2026-12-10",
+  "approval": {
+    "pr": 53,
+    "content_sha256": "5e8fbcd9ba5fdd0a231e97dec33b1e70ee2a0862db9886b21c356490d41f2753"
+  }
 }
 ---
 
