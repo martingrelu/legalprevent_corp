@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+import { loadArticles, renderAll } from '../seo-engine/blog-render.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
@@ -71,7 +72,10 @@ for (const file of pages) {
 // scoring and Supabase payloads are never passed through the translator.
 outputs.set('i18n/en-runtime.js', `(() => {\nconst dictionary = ${JSON.stringify(dictionary)};\n${read('tools/i18n-runtime-source.js')}\n})();\n`);
 
-const indexed = ['/', '/partner/', '/diagnostico/', '/aviso-legal/', '/politica-privacidad/', '/politica-cookies/', '/terminos-condiciones/', '/documentacion-legal/', '/blog/', '/blog/inspeccion-de-trabajo-pymes/', '/blog/obligaciones-legales-pyme-espana-2026/'];
+const blogRoutes = [...renderAll(loadArticles(resolve(root, 'content/blog'))).keys()]
+  .sort()
+  .map(path => '/' + path.replace(/index\.html$/, ''));
+const indexed = ['/', '/partner/', '/diagnostico/', '/aviso-legal/', '/politica-privacidad/', '/politica-cookies/', '/terminos-condiciones/', '/documentacion-legal/', ...blogRoutes];
 const sitemapUrls = [...indexed, ...["/intelligence/", "/academy/", "/escudito/", "/recursos/normas/une-19601/", "/recursos/normas/iso-37301/", "/recursos/normas/iso-27001/", "/recursos/normas/iso-42001/", "/recursos/normas/"], ...[...routes.entries()].filter(([route])=>route!=='/gracias/').map(([,route])=>route)];
 outputs.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemapUrls.map(route=>{
   const spanish = route.startsWith('/en/') ? [...routes.entries()].find(([,en])=>en===route)[0] : route;
