@@ -53,9 +53,11 @@ blog/como-preparar-inspeccion-trabajo-pyme/index.html
 blog/index.html
 blog/inspeccion-de-trabajo-pymes/index.html
 blog/obligaciones-legales-pyme-espana-2026/index.html
+blog/omnibus-iv-simplificacion-cumplimiento-empresarial/index.html
 assets/blog/como-preparar-inspeccion-trabajo-pyme/c56d8d587ac70a5538b8be30765c33ef4624f24ff4c9931b15dd1883e36301f3.pdf
 assets/blog/inspeccion-de-trabajo-pymes/6c685b94c5fd503e1e9561fa9156817af3e0ce6f99b78311575f426d2fc0f75b.pdf
 assets/blog/inspeccion-de-trabajo-pymes/ee94cfcb832b88bacfd1ba9357c00730bf80a1bf6d02c881da840ec959274455.png
+assets/blog/omnibus-iv-simplificacion-cumplimiento-empresarial/725571e5df13f732111db3e2bbe4e458e17895478b0d54d5206e8bf2b71000bc.png
 
 # LP-WEB-2026 Entrega 2 · Public commercial pages only
 intelligence/index.html

@@ -5,7 +5,7 @@
   "slug": "omnibus-iv-simplificacion-cumplimiento-empresarial",
   "date_published": "2026-12-11",
   "date_modified": "2026-12-11",
-  "review_status": "in_review",
+  "review_status": "approved",
   "cover": "725571e5df13f732111db3e2bbe4e458e17895478b0d54d5206e8bf2b71000bc",
   "attachments": [
     {
@@ -33,7 +33,60 @@
       "status": "vigente",
       "consulted_at": "2026-12-11"
     }
-  ]
+  ],
+  "citations": [
+    {
+      "id": "c-jornada-registro",
+      "source": "boe-rdl-2-2015",
+      "type": "norma",
+      "locator": {
+        "article": "34"
+      },
+      "quote": "La empresa garantizará el registro diario de jornada",
+      "lock": {
+        "verified_at": "2026-12-11",
+        "engine": "boe-api-v1",
+        "source_sha256": "dbcbeb7129591f881a8d3c294aa3b3c6c82c712b5fd820f802af966d3e1a8072",
+        "boe_id": "BOE-A-2015-11430",
+        "block_id": "a34",
+        "block_fecha_actualizacion": "20261125",
+        "norma_fecha_actualizacion": "20261210T081530Z",
+        "version_fecha_vigencia": "20261126",
+        "text_sha256": "06f0d18347f17d295562db6a7c436ba1455d0efb4275ac1f8f8a0bcac273ecf6",
+        "quote_sha256": "611cf78a364bec18689e8aae6b6c6a2c34a0d0e8b8696d237a0501b07ccb8b95",
+        "status": "verified",
+        "reasons": []
+      }
+    },
+    {
+      "id": "c-acoso-prevencion",
+      "source": "boe-lo-3-2007",
+      "type": "norma",
+      "locator": {
+        "article": "48"
+      },
+      "quote": "Las empresas deberán promover condiciones de trabajo que eviten la comisión de delitos y otras conductas contra la libertad sexual y la integridad moral en el trabajo, incidiendo especialmente en el acoso sexual y el acoso por razón de sexo",
+      "lock": {
+        "verified_at": "2026-12-11",
+        "engine": "boe-api-v1",
+        "source_sha256": "3a0f086dabf472f7641107b42d3c754aa26d9f13f4893a40e3dae12f5654b9ba",
+        "boe_id": "BOE-A-2007-6115",
+        "block_id": "a48",
+        "block_fecha_actualizacion": "20220907",
+        "norma_fecha_actualizacion": "20261127T115411Z",
+        "version_fecha_vigencia": "20221007",
+        "text_sha256": "0a0059f3fa08a35c582a4840c14d4a8aab18292d3df72879f99c1e9c6e10276d",
+        "quote_sha256": "2b747c2541b1290d934e53e43860f82a57cff2a9094eb24e9af81a83ab93b60d",
+        "status": "verified",
+        "reasons": []
+      }
+    }
+  ],
+  "approved_at": "2026-12-11",
+  "approval": {
+    "pr": 54,
+    "content_sha256": "314871890182dde74d372fce1efc4bcb26eb098d7ad83aec85202af8fedc44b7"
+  }
 }
 ---
 
