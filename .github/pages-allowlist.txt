@@ -82,3 +82,4 @@ assets/product/dashboard.jpg
 assets/product/intelligence.jpg
 assets/product/archivo.jpg
 assets/product/diagnostico.jpg
+diagnostico-tiendas/index.html
