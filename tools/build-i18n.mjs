@@ -15,7 +15,10 @@ const routes = new Map(pages.map(path => [path === 'index.html' ? '/' : '/' + pa
 const outputs = new Map();
 const alternate = route => `<link rel="alternate" hreflang="es" href="https://legalprevent.com${route}" />\n    <link rel="alternate" hreflang="en" href="https://legalprevent.com${routes.get(route)}" />\n    <link rel="alternate" hreflang="x-default" href="https://legalprevent.com${route}" />`;
 
-for (const file of pages) {
+// The V2.2 Spanish commercial home has its own editorial structure. The
+// existing English home remains independently maintained until that campaign
+// is translated and approved; the rest of the bilingual routes stay generated.
+for (const file of pages.filter(file => file !== 'index.html')) {
   const route = file === 'index.html' ? '/' : '/' + file.replace(/index\.html$/, '');
   const base = new URL(route, 'https://legalprevent.com');
   let source = read(file);
@@ -75,7 +78,17 @@ outputs.set('i18n/en-runtime.js', `(() => {\nconst dictionary = ${JSON.stringify
 const blogRoutes = [...renderAll(loadArticles(resolve(root, 'content/blog'))).keys()]
   .sort()
   .map(path => '/' + path.replace(/index\.html$/, ''));
-const indexed = ['/', '/partner/', '/diagnostico/', '/aviso-legal/', '/politica-privacidad/', '/politica-cookies/', '/terminos-condiciones/', '/documentacion-legal/', ...blogRoutes];
+const indexed = [
+  '/', '/partner/', '/diagnostico/', '/aviso-legal/', '/politica-privacidad/',
+  '/politica-cookies/', '/terminos-condiciones/', '/documentacion-legal/',
+  '/plataforma/', '/precios/', '/contacto/', '/cumplimiento-laboral-pymes/',
+  '/sectores/', '/sectores/comercio/', '/sectores/hosteleria/',
+  '/sectores/industria/', '/sectores/logistica/',
+  '/sectores/servicios-profesionales/', '/sectores/asesorias/',
+  '/necesidades/documentacion-laboral/',
+  '/necesidades/protocolos-de-acoso/',
+  ...blogRoutes
+];
 const sitemapUrls = [...indexed, ...["/intelligence/", "/academy/", "/escudito/", "/recursos/normas/une-19601/", "/recursos/normas/iso-37301/", "/recursos/normas/iso-27001/", "/recursos/normas/iso-42001/", "/recursos/normas/"], ...[...routes.entries()].filter(([route])=>route!=='/gracias/').map(([,route])=>route)];
 outputs.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemapUrls.map(route=>{
   const spanish = route.startsWith('/en/') ? [...routes.entries()].find(([,en])=>en===route)[0] : route;

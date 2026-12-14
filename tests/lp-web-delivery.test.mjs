@@ -19,7 +19,7 @@ test('demo request submits Nuevo, no inferred plan or risk, and redirects only a
   const page=landing({ok:true,email:{ok:true}});await page.run();
   assert.equal(page.calls[0].lead.status,'Nuevo');assert.equal(page.calls[0].lead.recommendedPlan,'');assert.equal(page.calls[0].lead.riskScore,null);
   assert.equal(page.calls[0].eventType,'demo_requested');assert.equal(page.calls[0].lead.email,'qa@example.invalid');
-  assert.equal(page.timers.length,1);page.timers[0]();assert.equal(page.window.location.href,'./gracias/?origen=demo');
+  assert.equal(page.timers.length,1);page.timers[0]();assert.equal(page.window.location.href,'/gracias/?origen=demo');
 });
 test('rejected or rate limited demo does not show confirmation and permits retry',async()=>{
   for(const result of [{ok:false},{ok:false,reason:'rate_limited'},undefined]){

@@ -27,6 +27,19 @@ const INDEXABLE = {
   "politica-cookies/index.html": "/politica-cookies/",
   "terminos-condiciones/index.html": "/terminos-condiciones/",
   "documentacion-legal/index.html": "/documentacion-legal/",
+  "plataforma/index.html": "/plataforma/",
+  "precios/index.html": "/precios/",
+  "contacto/index.html": "/contacto/",
+  "cumplimiento-laboral-pymes/index.html": "/cumplimiento-laboral-pymes/",
+  "sectores/index.html": "/sectores/",
+  "sectores/comercio/index.html": "/sectores/comercio/",
+  "sectores/hosteleria/index.html": "/sectores/hosteleria/",
+  "sectores/servicios-profesionales/index.html": "/sectores/servicios-profesionales/",
+  "sectores/industria/index.html": "/sectores/industria/",
+  "sectores/logistica/index.html": "/sectores/logistica/",
+  "sectores/asesorias/index.html": "/sectores/asesorias/",
+  "necesidades/documentacion-laboral/index.html": "/necesidades/documentacion-laboral/",
+  "necesidades/protocolos-de-acoso/index.html": "/necesidades/protocolos-de-acoso/",
 };
 const COMMERCIAL = ["intelligence", "academy", "escudito", "recursos/normas", "recursos/normas/une-19601", "recursos/normas/iso-37301", "recursos/normas/iso-27001", "recursos/normas/iso-42001"];
 for (const path of COMMERCIAL) INDEXABLE[path+"/index.html"] = "/"+path+"/";
