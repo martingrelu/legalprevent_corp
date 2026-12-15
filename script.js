@@ -267,6 +267,7 @@ document.querySelectorAll("form[data-form]").forEach((form) => {
 
     if (!form.reportValidity()) return;
 
+    const localePrefix = document.documentElement.lang === "en" ? "/en" : "";
     const payload = Object.fromEntries(new FormData(form).entries());
     payload.formType = form.dataset.form;
     payload.createdAt = new Date().toISOString();
@@ -289,7 +290,7 @@ document.querySelectorAll("form[data-form]").forEach((form) => {
       if (feedback) feedback.textContent = "Perfecto. Abriendo diagnóstico con tus datos preparados...";
 
       window.setTimeout(() => {
-        window.location.href = "/diagnostico/?source=landing";
+        window.location.href = `${localePrefix}/diagnostico/?source=landing`;
       }, 450);
       return;
     }
@@ -316,7 +317,7 @@ document.querySelectorAll("form[data-form]").forEach((form) => {
       feedback.textContent = "Solicitud recibida. Te llevamos a la confirmación...";
     }
     window.setTimeout(() => {
-      window.location.href = "/gracias/?origen=demo";
+      window.location.href = `${localePrefix}/gracias/?origen=demo`;
     }, 650);
   });
 });

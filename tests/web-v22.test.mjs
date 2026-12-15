@@ -71,5 +71,28 @@ test("el radar es local, accesible y no recopila respuestas", () => {
 test("la frase del CTA refleja que el diagnóstico real solicita datos", () => {
   const html = read("index.html");
   assert.doesNotMatch(html, /Sin registro|Sin datos personales/);
-  assert.match(html, /solicita datos de empresa y consentimiento/);
+  assert.match(html, /datos de empresa y de contacto para preparar el informe/);
+  assert.match(html, /comunicaciones comerciales son opcionales/);
+});
+
+test("se preservan las ocho anclas históricas y los accesos a precios y contacto", () => {
+  for (const file of ["index.html", "en/index.html"]) {
+    const html = read(file);
+    for (const id of ["inicio", "plataforma", "intelligence", "para-quien", "soluciones", "areas", "diagnostico", "sectores", "precios", "contacto"]) {
+      assert.equal([...html.matchAll(new RegExp(`\\bid="${id}"`, "g"))].length, 1, `${file}#${id}`);
+    }
+  }
+});
+
+test("privacidad obligatoria y comunicaciones comerciales opcionales sin selección inicial", () => {
+  for (const file of ["diagnostico/index.html", "en/diagnostico/index.html", "en/index.html", "contacto/index.html"]) {
+    const html = read(file);
+    const optIns = html.match(/<input\b[^>]*\bname="commercial"[^>]*>/g);
+    assert.ok(optIns?.length, file);
+    for (const optIn of optIns) {
+      assert.match(optIn, /\btype="checkbox"/);
+      assert.doesNotMatch(optIn, /\b(?:required|checked)\b/, file);
+    }
+    assert.match(html, /<input\b[^>]*\bname="privacy"[^>]*\brequired\b/, file);
+  }
 });

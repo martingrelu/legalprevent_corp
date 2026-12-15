@@ -6,14 +6,14 @@ import { leadFromSupabaseRow, validateLead, dashboardMetrics, updateLeadStatus }
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 // Executes the real landing submit handler; every external operation is replaced.
-function landing(result) {
+function landing(result, { lang = 'es', formType = 'demo' } = {}) {
   let submit;
-  const feedback={textContent:''}, button={disabled:false}, calls=[],timers=[];
-  const form={dataset:{form:'demo'},reportValidity:()=>true,querySelector:s=>s==='.form-feedback'?feedback:button,addEventListener:(_,fn)=>{submit=fn;}};
+  const feedback={textContent:''}, button={disabled:false}, calls=[],timers=[],prefill=new Map();
+  const form={dataset:{form:formType},reportValidity:()=>true,querySelector:s=>s==='.form-feedback'?feedback:button,addEventListener:(_,fn)=>{submit=fn;}};
   const window={location:{href:'https://legalprevent.com/'},setTimeout:fn=>timers.push(fn),LegalPreventSupabase:{createLead:async input=>{calls.push(input);return result;}}};
-  const context=vm.createContext({window,document:{querySelector:s=>s==='[data-cookie-banner]'?{}:null,querySelectorAll:s=>s==='form[data-form]'?[form]:[],body:{insertAdjacentHTML(){}}},localStorage:{getItem:()=>null},FormData:class{entries(){return [['email','QA@example.invalid'],['privacy','on']][Symbol.iterator]();}},Date,JSON,Object,String,console});
+  const context=vm.createContext({window,document:{documentElement:{lang},querySelector:s=>s==='[data-cookie-banner]'?{}:null,querySelectorAll:s=>s==='form[data-form]'?[form]:[],body:{insertAdjacentHTML(){}}},localStorage:{getItem:()=>null},sessionStorage:{setItem:(key,value)=>prefill.set(key,value)},FormData:class{entries(){return [['email','QA@example.invalid'],['privacy','on']][Symbol.iterator]();}},Date,JSON,Object,String,console});
   vm.runInContext(read('script.js'),context);
-  return {run:()=>submit({preventDefault(){}}),calls,feedback,button,timers,window};
+  return {run:()=>submit({preventDefault(){}}),calls,feedback,button,timers,window,prefill};
 }
 test('demo request submits Nuevo, no inferred plan or risk, and redirects only after acceptance',async()=>{
   const page=landing({ok:true,email:{ok:true}});await page.run();
@@ -25,6 +25,20 @@ test('rejected or rate limited demo does not show confirmation and permits retry
   for(const result of [{ok:false},{ok:false,reason:'rate_limited'},undefined]){
     const page=landing(result);await page.run();assert.equal(page.timers.length,0);assert.equal(page.button.disabled,false);assert.match(page.feedback.textContent,/legal@legalprevent.com/);
   }
+});
+test('English landing forms keep their language and never infer marketing consent', async () => {
+  const assessment = landing(undefined, { lang: 'en', formType: 'diagnostico' });
+  await assessment.run();
+  assert.equal(assessment.calls.length, 0);
+  assert.equal(JSON.parse(assessment.prefill.get('lp_diagnostic_prefill')).commercial, undefined);
+  assessment.timers[0]();
+  assert.equal(assessment.window.location.href, '/en/diagnostico/?source=landing');
+
+  const demo = landing({ ok: true }, { lang: 'en' });
+  await demo.run();
+  assert.equal(demo.calls[0].form.commercial, undefined);
+  demo.timers[0]();
+  assert.equal(demo.window.location.href, '/en/gracias/?origen=demo');
 });
 test('CRM distinguishes unknown risk from zero and counts a landing request without a scheduled appointment',()=>{
   const row={id:'synthetic',company_name:'QA',email:'qa@example.invalid',source:'demo_requested',status:'Nuevo',created_at:'2026-10-26T12:00:00Z',risk_score:null};
