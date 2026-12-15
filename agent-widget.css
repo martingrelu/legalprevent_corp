@@ -81,6 +81,66 @@
   display: none;
 }
 
+/* El acceso de la portada V2.2 deja libre el contenido en pantallas estrechas. */
+#lp-agent .lpa-inline-name {
+  display: none;
+}
+
+#lp-agent.lpa-v22 .lpa-launcher {
+  width: 52px;
+  height: 52px;
+  right: max(12px, env(safe-area-inset-right));
+  box-shadow: 0 4px 16px rgba(15, 23, 42, .12), 0 0 0 1px var(--lpa-line);
+}
+
+@media (max-width: 1279px) {
+  #lp-agent.lpa-v22 {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  #lp-agent.lpa-v22 .lpa-launcher {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: #294a87;
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 650;
+  }
+
+  #lp-agent.lpa-v22 .lpa-launcher:hover {
+    transform: none;
+    text-decoration: underline;
+  }
+
+  #lp-agent.lpa-v22 .lpa-launcher .lpa-mascot {
+    width: 34px;
+    height: 34px;
+  }
+
+  #lp-agent.lpa-v22 .lpa-inline-name {
+    display: inline;
+  }
+
+  #lp-agent.lpa-v22 .lpa-hint {
+    display: none;
+  }
+
+  #lp-agent.lpa-v22.is-open .lpa-launcher,
+  #lp-agent.lpa-v22.is-behind-cookies .lpa-launcher {
+    visibility: hidden;
+  }
+}
+
 /* ---------- Panel ---------- */
 .lpa-panel {
   position: fixed;

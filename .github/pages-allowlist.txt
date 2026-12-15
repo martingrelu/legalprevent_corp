@@ -9,9 +9,10 @@ favicon.ico
 favicon.svg
 apple-touch-icon.png
 assets/og/og-es-v1.jpg
-# Asistente Escudito (PR2f): inactivo para visitantes mientras PUBLIC_LAUNCHER=false
+# Asistente Escudito y retrato de la mascota
 agent-widget.js
 agent-widget.css
+assets/escudito.svg
 aviso-legal/index.html
 politica-privacidad/index.html
 politica-cookies/index.html

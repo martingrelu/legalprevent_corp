@@ -37,6 +37,9 @@ test("nunca en /diagnostico/ ni en otras páginas, aunque se lance", () => {
   assert.equal(W.shouldActivate({ pathname: "/", hash: "", launcher: true }), true, "en el lanzamiento, portada");
   assert.equal(W.pagePath("/partner/index.html"), "/partner/");
   assert.equal(W.pagePath("/diagnostico/"), null);
+  for (const pathname of ["/diagnostico-tiendas/", "/precios/", "/contacto/", "/en/", "/en/escudito/"]) {
+    assert.equal(W.shouldActivate({ pathname, hash: "#agente-preview" }), false, pathname);
+  }
 });
 
 test("enlaces: solo LegalPrevent y contratación (https, sin trucos de dominio)", () => {
@@ -57,7 +60,10 @@ test("acciones: el widget acepta exactamente la lista cerrada del servidor", () 
     const view = W.actionView(resolveAction(id));
     assert.ok(view, `${id} se pinta`);
     if (id.startsWith("link:")) assert.equal(view.contact, false);
-    else assert.deepEqual([view.href, view.contact], ["/#contacto", true], `${id} lleva al formulario existente`);
+    else {
+      assert.deepEqual([view.href, view.contact], ["/#contacto", true]);
+      assert.deepEqual([W.actionView(resolveAction(id), "/contacto/#demo").href, view.contact], ["/contacto/#demo", true]);
+    }
   }
   // Cualquier otra cosa se descarta, aunque venga del servidor.
   for (const action of [
@@ -115,14 +121,24 @@ test("mascota: SVG decorativo y sin recursos externos", () => {
     assert.doesNotMatch(svg, /href|url\(|<image|<script/);
   }
   assert.match(W.mascot(24, "thinking"), /is-thinking/);
+  assert.equal(
+    read("assets/escudito.svg").trim().replace(/>\s+</g, "><"),
+    W.mascot(64).replace('class="lpa-mascot"', 'xmlns="http://www.w3.org/2000/svg"'),
+    "el retrato conserva el SVG original"
+  );
 });
 
 test("páginas: el widget solo se carga en la portada y en /partner/", () => {
   const tag = /<script src="\.{1,2}\/agent-widget\.js\?v=\d{8}-\d" defer><\/script>/g;
   assert.equal((read("index.html").match(tag) || []).length, 1);
+  assert.match(read("index.html"), /data-lpa-mount/);
   assert.equal((read("partner/index.html").match(tag) || []).length, 1);
   for (const page of ["diagnostico/index.html", "gracias/index.html", "politica-privacidad/index.html", "aviso-legal/index.html", "crm/index.html"]) {
     assert.doesNotMatch(read(page), /agent-widget/, page);
+  }
+  for (const page of ["en/index.html", "en/escudito/index.html"]) {
+    assert.match(read(page), /<img src="\/assets\/escudito\.svg"/);
+    assert.doesNotMatch(read(page), /agent-widget/);
   }
 });
 
