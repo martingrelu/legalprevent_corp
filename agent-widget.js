@@ -25,7 +25,7 @@
   // decide siempre el servidor y este valor se ignora).
   const PREVIEW_MODEL = "gpt-6-luna";
   const SESSION_KEY = "lp_supabase_session";
-  const ASSET_VERSION = "20261002-2";
+  const ASSET_VERSION = "20261215-1";
   const MAX_CHARS = 1000;
   const TIMEOUT_MS = 25000;
   const PAGES = new Set(["/", "/index.html", "/partner/", "/partner/index.html"]);
@@ -76,12 +76,12 @@
   }
 
   // Acción del servidor → qué pinta el widget. Cualquier otra cosa se descarta.
-  function actionView(action) {
+  function actionView(action, contactHref = "/#contacto") {
     if (!action || typeof action.id !== "string" || !ACTION_ID.test(action.id)) return null;
     const label = typeof action.label === "string" ? action.label.trim().slice(0, 60) : "";
     if (!label) return null;
     if (action.id.startsWith("link:")) return isAllowedUrl(action.url) ? { label, href: String(action.url), contact: false } : null;
-    return { label, href: "/#contacto", contact: true };
+    return { label, href: contactHref, contact: true };
   }
 
   function pagePath(pathname) {
@@ -165,9 +165,12 @@
     };
 
     // ---- Estructura ----
-    const rootEl = el("div", { id: "lp-agent", class: "lpa" });
+    const mount = doc.querySelector("[data-lpa-mount]");
+    const contactHref = mount ? "/contacto/#demo" : "/#contacto";
+    const rootEl = el("div", { id: "lp-agent", class: mount ? "lpa lpa-v22" : "lpa" });
     const launcher = el("button", { type: "button", class: "lpa-launcher", "aria-label": TEXT.open, "aria-expanded": "false", "aria-controls": "lpa-panel" });
     launcher.innerHTML = mascot(44);
+    if (mount) launcher.append(el("span", { class: "lpa-inline-name", "aria-hidden": "true", text: TEXT.title }));
     launcher.append(el("span", { class: "lpa-hint", "aria-hidden": "true", text: TEXT.hint }));
 
     const panel = el("div", { id: "lpa-panel", class: "lpa-panel", role: "dialog", "aria-labelledby": "lpa-title", "aria-describedby": "lpa-notice", hidden: "" });
@@ -188,7 +191,7 @@
 
     const log = el("div", { class: "lpa-log", role: "log", "aria-live": "polite", "aria-relevant": "additions", tabindex: "0", "aria-label": "Conversación con Escudito" });
     const status = el("p", { class: "lpa-status", role: "status", "aria-live": "polite" });
-    const human = el("p", { class: "lpa-human" }, [`${TEXT.human} `, el("a", { href: "/#contacto", "data-lpa-contact": "", text: TEXT.humanLink })]);
+    const human = el("p", { class: "lpa-human" }, [`${TEXT.human} `, el("a", { href: contactHref, "data-lpa-contact": "", text: TEXT.humanLink })]);
 
     const input = el("textarea", { class: "lpa-input", rows: "1", maxlength: String(MAX_CHARS), placeholder: TEXT.placeholder, "aria-label": TEXT.input, "aria-describedby": "lpa-count" });
     const sendBtn = el("button", { type: "submit", class: "lpa-send", "aria-label": TEXT.send });
@@ -201,7 +204,7 @@
 
     panel.append(header, notice, log, status, human, form);
     rootEl.append(launcher, panel);
-    doc.body.appendChild(rootEl);
+    (mount || doc.body).appendChild(rootEl);
 
     // ---- Estado en memoria ----
     let signedState = null;
@@ -217,7 +220,7 @@
     };
     const addBot = (text, actions = [], opts = {}) => {
       const wrap = el("div", { class: "lpa-turn lpa-turn-bot" }, [who(TEXT.title, opts.error ? "error" : ""), el("p", { class: `lpa-msg lpa-bot${opts.error ? " lpa-err" : ""}`, text })]);
-      const views = actions.map(actionView).filter(Boolean).slice(0, 4);
+      const views = actions.map(action => actionView(action, contactHref)).filter(Boolean).slice(0, 4);
       if (views.length) {
         wrap.append(el("div", { class: "lpa-actions" }, views.map((view, i) => {
           const link = el("a", { class: `lpa-chip${i === 0 ? " is-primary" : ""}`, href: view.href, text: view.label });
@@ -229,7 +232,7 @@
       if (opts.retry) {
         const retry = el("button", { type: "button", class: "lpa-chip is-primary", text: TEXT.retry });
         retry.addEventListener("click", () => { if (lastFailed) send(lastFailed); });
-        const contact = el("a", { class: "lpa-chip", href: "/#contacto", "data-lpa-contact": "", text: TEXT.contact });
+        const contact = el("a", { class: "lpa-chip", href: contactHref, "data-lpa-contact": "", text: TEXT.contact });
         wrap.append(el("div", { class: "lpa-actions" }, [retry, contact]));
       }
       log.append(wrap);
@@ -351,7 +354,7 @@
     // consentimientos). Nunca se rellena nada con texto de la conversación.
     panel.addEventListener("click", (event) => {
       const link = event.target.closest("a[data-lpa-contact]");
-      if (!link) return;
+      if (!link || mount) return;
       const target = doc.getElementById("contacto");
       if (!target) return;
       event.preventDefault();

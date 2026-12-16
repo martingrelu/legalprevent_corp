@@ -9,9 +9,10 @@ favicon.ico
 favicon.svg
 apple-touch-icon.png
 assets/og/og-es-v1.jpg
-# Asistente Escudito (PR2f): inactivo para visitantes mientras PUBLIC_LAUNCHER=false
+# Asistente Escudito y retrato de la mascota
 agent-widget.js
 agent-widget.css
+assets/escudito.svg
 aviso-legal/index.html
 politica-privacidad/index.html
 politica-cookies/index.html
@@ -83,3 +84,22 @@ assets/product/intelligence.jpg
 assets/product/archivo.jpg
 assets/product/diagnostico.jpg
 diagnostico-tiendas/index.html
+
+# Renovación comercial V2.2 (rama de revisión; no publicar sin aprobación)
+v22.css
+v22.js
+assets/v22/logo-oficial.png
+assets/v22/sectores.webp
+plataforma/index.html
+precios/index.html
+contacto/index.html
+cumplimiento-laboral-pymes/index.html
+sectores/index.html
+sectores/comercio/index.html
+sectores/hosteleria/index.html
+sectores/servicios-profesionales/index.html
+sectores/industria/index.html
+sectores/logistica/index.html
+sectores/asesorias/index.html
+necesidades/documentacion-laboral/index.html
+necesidades/protocolos-de-acoso/index.html

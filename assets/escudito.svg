@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<path d="M32 4c6 3.6 13.6 5.4 21 5.6 1.4 0 2.5 1.1 2.5 2.5V30c0 13-9.6 23.2-22.6 28.2-.6.2-1.2.2-1.8 0C18.1 53.2 8.5 43 8.5 30V12.1c0-1.4 1.1-2.5 2.5-2.5C18.4 9.4 26 7.6 32 4z" fill="#1e5eff"/>
+<rect x="15.5" y="18" width="33" height="21" rx="10.5" fill="#fff"/>
+<circle class="lpa-eye" cx="25" cy="27.5" r="3.4" fill="#0f172a"/>
+<circle class="lpa-eye" cx="39" cy="27.5" r="3.4" fill="#0f172a"/>
+<path class="lpa-smile" d="M27.5 33.2c2.6 2 6.4 2 9 0" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+<circle class="lpa-seal" cx="47" cy="47" r="8.5" fill="#13b981" stroke="#fff" stroke-width="2.5"/>
+<path d="M43.2 47.2l2.6 2.6 5-5.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
