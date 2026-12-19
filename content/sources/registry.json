@@ -144,6 +144,22 @@
       "added_at": "2026-10-21"
     },
     {
+      "id": "boe-rdl-5-2000",
+      "authority": "BOE",
+      "kind": "texto_consolidado",
+      "binding": "informativo",
+      "title": "Real Decreto Legislativo 5/2000, de 4 de agosto, por el que se aprueba el texto refundido de la Ley sobre Infracciones y Sanciones en el Orden Social.",
+      "official_ref": {
+        "boe_id": "BOE-A-2000-15060",
+        "numero_oficial": "5/2000",
+        "eli": "https://www.boe.es/eli/es/rdlg/2000/08/04/5"
+      },
+      "urls": {
+        "canonical": "https://www.boe.es/buscar/act.php?id=BOE-A-2000-15060"
+      },
+      "added_at": "2026-12-19"
+    },
+    {
       "id": "insst-gt-integracion-prl-sistema-gestion",
       "authority": "INSST",
       "kind": "guia",

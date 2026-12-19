@@ -178,6 +178,12 @@ export function renderBody(markdown) {
     .map((block) => block.trim())
     .filter(Boolean)
     .map((block) => {
+      const video = block.match(/^\[([^\]]+)\]\(\/assets\/product\/([a-z0-9-]+\.mp4)\)$/);
+      if (video) {
+        const src = `../../assets/product/${video[2]}`;
+        const label = escape(video[1]);
+        return `<video controls playsinline preload="metadata" aria-label="${label}" style="display:block;width:100%;max-height:75vh;margin:1.5rem auto"><source src="${src}" type="video/mp4"><a href="${src}">${label}</a></video>`;
+      }
       if (block.startsWith("### ")) return `<h3>${inline(block.slice(4))}</h3>`;
       if (block.startsWith("## ")) return `<h2>${inline(block.slice(3))}</h2>`;
       if (block.split("\n").every((line) => line.startsWith("- "))) {
@@ -226,14 +232,14 @@ function coverAttachment(meta) {
 }
 
 // Sin hreflang, sin selector de idioma y sin language.js: el blog solo existe en español.
-function page({ up, title, description, path, robots, jsonld, main, cover }) {
+function page({ up, title, keywords, description, path, robots, jsonld, main, cover }) {
   const url = BASE + path;
   return `<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escape(title)}</title>
+    <title>${escape(title)}</title>${keywords ? `\n    <meta name="keywords" content="${escape(keywords)}" />` : ""}
     <meta name="description" content="${escape(description)}" />${robots ? `\n    <meta name="robots" content="${robots}" />` : ""}
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(description)}" />
@@ -370,7 +376,8 @@ export function renderArticle({ meta, body }, { preview = false } = {}) {
     </main>`;
   return page({
     up: "../../",
-    title: `${meta.title} | LEGAL PREVENT`,
+    title: meta.seo_title || `${meta.title} | LEGAL PREVENT`,
+    keywords: meta.keywords,
     description: meta.description,
     path,
     robots: approved ? "" : "noindex",
