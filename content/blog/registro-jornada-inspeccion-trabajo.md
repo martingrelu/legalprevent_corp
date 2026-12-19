@@ -9,6 +9,10 @@
   "date_modified": "2026-12-19",
   "review_status": "approved",
   "approved_at": "2026-12-19",
+  "approval": {
+    "pr": 57,
+    "content_sha256": "dab3c7a11092e0e2f4bd83556c14245f3c04247f0f47f03011118fb5015060cd"
+  },
   "sources": [
     {
       "title": "Estatuto de los Trabajadores, artículos 34 y 35",
