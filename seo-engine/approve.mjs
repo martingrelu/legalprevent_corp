@@ -3,7 +3,7 @@
 // No se ejecuta en CI ni sin terminal, para que un proceso automático no pueda firmar por su cuenta.
 //
 // Uso:
-//   node seo-engine/approve.mjs <slug> [--key ~/.ssh/legalprevent_approval]
+//   node seo-engine/approve.mjs <slug> [--key ~/.ssh/legalprevent_approval_v2]
 //   node seo-engine/approve.mjs <slug> --revoke [--sha256 <hash>] [--key …]
 //
 // Antes de firmar, el artículo debe tener review_status "approved" y approved_at = hoy (UTC) y superar la puerta de
@@ -113,7 +113,7 @@ if (isMain) {
     if (!slug) throw new Error("uso: node seo-engine/approve.mjs <slug> [--revoke] [--sha256 <hash>] [--key <ruta>]");
     const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
     const { reviewer_github: identity, reviewer_name: name } = JSON.parse(readFileSync(resolve(root, "seo-engine/approvers.json"), "utf8"));
-    const keyPath = resolve(option("--key") ?? `${homedir()}/.ssh/legalprevent_approval`);
+    const keyPath = resolve(option("--key") ?? `${homedir()}/.ssh/legalprevent_approval_v2`);
     const action = args.includes("--revoke") ? "revoke" : "approve";
 
     let meta;

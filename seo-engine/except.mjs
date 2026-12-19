@@ -3,7 +3,7 @@
 // no se ejecuta en CI ni sin terminal. La excepción NO aprueba el artículo ni verifica la fuente (ver sources/exceptions.mjs).
 //
 // Uso:
-//   node seo-engine/except.mjs <slug> <id-de-cita> [--key ~/.ssh/legalprevent_approval]
+//   node seo-engine/except.mjs <slug> <id-de-cita> [--key ~/.ssh/legalprevent_approval_v2]
 //   node seo-engine/except.mjs <slug> <id-de-cita> --revoke [--key …]
 //
 // Escribe content/blog/exceptions/<slug>/<fecha>-<grant|revoke>-<hash8>.json; después hay que commitearlo.
@@ -53,7 +53,7 @@ if (isMain) {
     if (!slug || !citationId) throw new Error("uso: node seo-engine/except.mjs <slug> <id-de-cita> [--revoke] [--key <ruta>]");
     const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
     const { reviewer_github: identity, reviewer_name: name } = JSON.parse(readFileSync(resolve(root, "seo-engine/approvers.json"), "utf8"));
-    const keyPath = resolve(option("--key") ?? `${homedir()}/.ssh/legalprevent_approval`);
+    const keyPath = resolve(option("--key") ?? `${homedir()}/.ssh/legalprevent_approval_v2`);
     const action = args.includes("--revoke") ? "revoke" : "grant";
     const { binding, cutoff, entry } = prepare({ root, slug, citationId, action });
     const id = bindingId(binding);

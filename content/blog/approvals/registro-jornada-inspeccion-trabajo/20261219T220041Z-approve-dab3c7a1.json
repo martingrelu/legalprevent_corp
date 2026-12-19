@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "action": "approve",
+  "slug": "registro-jornada-inspeccion-trabajo",
+  "sha256": "dab3c7a11092e0e2f4bd83556c14245f3c04247f0f47f03011118fb5015060cd",
+  "timestamp": "2026-12-19T22:00:41Z",
+  "identity": "martingrelu",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgiThfk3fTyqUcAtQ5fNxeAvHxDY\n0j0Y97jHLJMluZrHIAAAAabGVnYWxwcmV2ZW50LWJsb2ctYXBwcm92YWwAAAAAAAAABnNo\nYTUxMgAAAFMAAAALc3NoLWVkMjU1MTkAAABA6YSDZssN4GfIondmS7TVds7xtkZlEkqwKG\nCUPVj9ls1GXjN0L7y75g6bkvhKpRoP6wTtv6xdO0FWnBAXXUPDDA==\n-----END SSH SIGNATURE-----\n"
+}

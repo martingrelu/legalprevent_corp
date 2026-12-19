@@ -12,6 +12,7 @@
 // Un artículo cuenta como aprobado solo si, para el hash SHA-256 de su contenido ACTUAL, el registro
 // firmado más reciente es una aprobación válida (y no una revocación). El campo review_status por sí
 // solo no aprueba nada.
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -167,7 +168,15 @@ export function evaluateApproval({ meta, body }, records, { allowedSigners, iden
     }
     const problem = recordProblem(record, file, meta.slug);
     if (problem) return fail(`${file}: ${problem}`);
-    const verified = verifyRecordSignature(record, { allowedSigners, identity, fingerprint: anchor.fingerprint });
+    // Único registro anterior a la rotación. La clave retirada no autoriza otros registros,
+    // ni siquiera con fechas anteriores. Se sigue comprobando la firma y el hash del artículo.
+    const archived = createHash("sha256").update(JSON.stringify(record)).digest("hex") ===
+      "ac9eca93f3524f2085883d132603752870cb8e4c0c1b7d3f2e44b44709791f2c";
+    const verified = verifyRecordSignature(record, archived ? {
+      identity,
+      allowedSigners: `martingrelu namespaces="legalprevent-blog-approval" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIX9CQZ0EHAsh882DCmquSNg3lMYBq3PAtTshKZbgmB9 legalprevent-blog-approval martingrelu\n`,
+      fingerprint: "SHA256:U1USqo/PZt1qBuLAaZPnXN+fPrrFO2bfR/InhkS0KJE",
+    } : { allowedSigners, identity, fingerprint: anchor.fingerprint });
     if (!verified.ok) return fail(`${file}: ${verified.reason}`);
     if (Date.parse(record.timestamp) > now.getTime() + FUTURE_SKEW_MS) return fail(`${file}: timestamp futuro`);
     relevant.push(record);
