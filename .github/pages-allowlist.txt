@@ -105,3 +105,7 @@ sectores/logistica/index.html
 sectores/asesorias/index.html
 necesidades/documentacion-laboral/index.html
 necesidades/protocolos-de-acoso/index.html
+
+# LP-FC-001
+colaboracion.css
+assets/colaboracion/fullcro.png
