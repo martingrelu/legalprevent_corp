@@ -1,12 +1,12 @@
 // supabase/functions/sales-agent/kb.ts
 var KB = {
-  version: "partner-2027.1",
+  version: "matrix-2027.2",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
     que_es: "Plataforma tecnol\xF3gica (SaaS B2B) de apoyo al cumplimiento normativo y la gesti\xF3n preventiva de riesgos legales para empresas y profesionales: diagn\xF3stico, generaci\xF3n documental automatizada, alertas, seguimiento y evidencias.",
     que_no_es: "No es un despacho de abogados ni presta asesoramiento jur\xEDdico individualizado. Los resultados de la plataforma son orientativos y deben revisarse antes de implantarse.",
-    validacion_juridica: "Existe un servicio adicional y opcional de validaci\xF3n jur\xEDdica por abogados o profesionales, independiente de la plataforma y con contrataci\xF3n espec\xEDfica (sin precio publicado)."
+    validacion_juridica: "El asesoramiento jur\xEDdico individualizado se contrata de forma independiente con el profesional que elija el cliente, incluido Fullcro Abogados. No est\xE1 incluido en la suscripci\xF3n tecnol\xF3gica ni es obligatorio. No hay acceso de Fullcro a las carteras ni comisiones por derivaci\xF3n jur\xEDdica."
   },
   planes: [
     {
@@ -30,8 +30,7 @@ var KB = {
       nombre: "Business",
       estado: "confirmado",
       precio_mes_eur: 149,
-      descripcion: "Mayor cobertura y seguimiento continuo.",
-      nota_interna: '"Soporte profesional ampliado" aparece en la web pero est\xE1 PENDIENTE de definir: no se menciona ni interpreta.',
+      descripcion: "Mayor cobertura, seguimiento continuo y soporte prioritario.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business"
     },
     {
@@ -53,24 +52,38 @@ var KB = {
   ],
   iva: "Todos los precios son + IVA aplicable.",
   pago_anual: {
-    estado: "provisional",
-    motivo: "Existe en la p\xE1gina de contrataci\xF3n pero no se anuncia hasta publicarlo en la web (decisi\xF3n 30/09/2026).",
-    precios_anuales_eur: { starter: 261, pyme: 711, business: 1341 }
+    estado: "confirmado",
+    precios_anuales_eur: { starter: 261, pyme: 711, business: 1341 },
+    condiciones: "Starter, Pyme y Business: pago anual con tres meses gratis, m\xE1s IVA. Partner solo mensual; Enterprise a medida."
   },
-  documentos_ia_mes: {
-    estado: "provisional",
-    motivo: "L\xEDmites del c\xF3digo de la plataforma pendientes de verificar en producci\xF3n antes de usarlos.",
-    valores: { starter: 5, pyme: 20, business: 60, partner: "150 por empresa cliente", enterprise: "sin l\xEDmite" }
+  matriz_2027: {
+    estado: "confirmado",
+    // Referencia: matriz publicada en legalprevent.legal y /precios/ de la web corporativa.
+    limites: {
+      Starter: { empresas: 1, establecimientos: 1, trabajadores: 12, administradores: 1, documentos_mes: 5, sistemas_ia: 0 },
+      Pyme: { empresas: 1, establecimientos: 3, trabajadores: 35, administradores: 3, documentos_mes: 15, sistemas_ia: 1 },
+      Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
+      "Partner 2027": { empresas: 15, establecimientos: 30, trabajadores: 150, administradores: 10, documentos_mes: 60, sistemas_ia: 15 }
+    },
+    prestaciones: [
+      "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los l\xEDmites de trabajadores y establecimientos.",
+      "Starter, Pyme, Business y Partner incluyen diagn\xF3stico completo y expediente documental.",
+      "Starter incluye Intelligence b\xE1sico (consulta) y soporte est\xE1ndar. No incluye Academy, evaluaci\xF3n de sistemas de IA ni informes de implantaci\xF3n.",
+      "Pyme incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte est\xE1ndar.",
+      "Business incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte prioritario.",
+      "Partner incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n, gesti\xF3n multiempresa y soporte prioritario. Todos sus l\xEDmites son agregados para la cartera.",
+      "Enterprise tiene condiciones y l\xEDmites a medida. Las suscripciones existentes mantienen sus condiciones contratadas."
+    ]
   },
   partner_2027: {
     estado: "confirmado",
     hechos: [
       "LegalPrevent Partner 2027 tiene un precio de 199 \u20AC/mes + IVA aplicable y modalidad mensual.",
       "El acceso es por solicitud, tras una breve valoraci\xF3n. Enviar una solicitud no supone compromiso ni cobro.",
-      "La campa\xF1a Fundador 2026 ha finalizado para nuevas contrataciones. Se respetan los compromisos y las suscripciones existentes.",
+      "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente."
     ],
-    alcance: "El equipo comunica el alcance, los l\xEDmites y las condiciones antes de contratar. No prometer capacidad ilimitada, cuotas ni condiciones concretas no publicadas."
+    alcance: "El equipo comunica el alcance, los l\xEDmites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada."
   },
   areas: ["Protecci\xF3n de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
@@ -80,7 +93,7 @@ var KB = {
       "Se completa en menos de 5 minutos: 21 preguntas con respuestas S\xED, No o Parcialmente.",
       "Muestra un informe visual con nivel de cumplimiento, \xE1reas cr\xEDticas, prioridades y riesgos detectados."
     ],
-    no_prometer: "No prometer informe en PDF ni env\xEDo por email.",
+    no_prometer: "El informe puede descargarse en el navegador; no prometer env\xEDo autom\xE1tico por email.",
     url: "https://legalprevent.com/diagnostico/"
   },
   demo: {
@@ -116,7 +129,7 @@ var KB = {
   ]
 };
 function preciosPublicables() {
-  return KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []);
+  return [...KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []), ...Object.values(KB.pago_anual.precios_anuales_eur)];
 }
 var ENLACES = {
   diagnostico: "https://legalprevent.com/diagnostico/",
@@ -136,6 +149,10 @@ function kbParaModelo() {
     "PLANES (precios mensuales):",
     ...confirmados.map((p) => `- ${p.nombre}: ${p.precio_mes_eur ? `${p.precio_mes_eur} \u20AC/mes` : "precio a consultar"}. ${p.descripcion}`),
     `IVA: ${KB.iva}`,
+    `PAGO ANUAL: Starter ${KB.pago_anual.precios_anuales_eur.starter} \u20AC/a\xF1o; Pyme ${KB.pago_anual.precios_anuales_eur.pyme} \u20AC/a\xF1o; Business ${KB.pago_anual.precios_anuales_eur.business} \u20AC/a\xF1o. ${KB.pago_anual.condiciones}`,
+    "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",
+    ...Object.entries(KB.matriz_2027.limites).map(([nombre, l]) => `- ${nombre}: ${l.empresas} empresas, ${l.establecimientos} establecimientos, ${l.trabajadores} trabajadores activos, ${l.administradores} administradores, ${l.documentos_mes} documentos generados al mes, ${l.sistemas_ia} sistemas de IA evaluables.`),
+    ...KB.matriz_2027.prestaciones.map((h) => `- ${h}`),
     `\xC1REAS: ${KB.areas.join(", ")}.`,
     "PARTNER 2027 (acceso por solicitud):",
     ...KB.partner_2027.hechos.map((h) => `- ${h}`),
@@ -149,7 +166,7 @@ function kbParaModelo() {
     "CONTRATACI\xD3N:",
     ...KB.contratacion.hechos.map((h) => `- ${h}`),
     `CONTACTO HUMANO: formulario de contacto o demo, o el email ${KB.contacto.email}. No hay tel\xE9fono ni WhatsApp.`,
-    "SIN INFORMACI\xD3N (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelaci\xF3n y reembolsos; pago anual; l\xEDmites de documentos IA y alcance espec\xEDfico de los planes; qu\xE9 es el soporte del plan Business; l\xEDmites y condiciones espec\xEDficas de Partner 2027; plazos, duraci\xF3n o formato de la demo.",
+    "SIN INFORMACI\xD3N (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelaci\xF3n y reembolsos; condiciones particulares que excedan la matriz comercial publicada; acuerdos hist\xF3ricos concretos; plazos de soporte; plazos, duraci\xF3n o formato de la demo.",
     "PROHIBIDO MENCIONAR: nombres o logos de clientes, testimonios, estad\xEDsticas o resultados, cifras de sanciones."
   ];
   return lineas.join("\n");
@@ -273,7 +290,7 @@ var PARTNER = /\b(partner|gestor[ií]a|asesor[ií]a|despacho|cartera de clientes
 function intentByRules(message) {
   const text = message.toLowerCase();
   if (PARTNER.test(text)) return "partner_gestoria";
-  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste)\b/.test(text)) return "precios";
+  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste|anual|mensual)\b/.test(text)) return "precios";
   if (/\bdemo|demostraci[oó]n\b/.test(text)) return "demo";
   if (/\bdiagn[oó]stico\b/.test(text)) return "diagnostico";
   if (/\b(contratar|comprar|suscrib|alta)\b/.test(text)) return "contratar";
@@ -313,6 +330,9 @@ function fallbackReply(message, reason) {
       intent,
       actions: ["link:partner", "form:partner"]
     };
+  }
+  if (intent === "precios" && /\banual\b/i.test(message)) {
+    return { reply: `${intro} Los planes anuales son Starter 261 \u20AC, Pyme 711 \u20AC y Business 1.341 \u20AC al a\xF1o, m\xE1s IVA aplicable (tres meses gratis). Partner 2027 tiene modalidad mensual y acceso por solicitud.`, intent, actions: ["link:precios", "form:demo"] };
   }
   if (intent === "precios" || intent === "contratar") {
     return {
@@ -627,6 +647,7 @@ var UNEXPECTED_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}
 var ALLOWED_HOSTS = /* @__PURE__ */ new Set(["legalprevent.com", "www.legalprevent.com", "legalprevent.legal"]);
 var MONEY = /(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)/gi;
 var FORBIDDEN = [
+  ["oferta_partner_caducada", /Partner Fundador|sin l[ií]mite de empresas|150 generaciones (?:mediante )?IA por empresa/i],
   ["porcentaje", /\d+(?:[.,]\d+)?\s?%/],
   ["multiplicador", /\b\d+(?:[.,]\d+)?\s?x\b/i],
   ["descuento_concedido", /\b(te|le|os|les)\s+(hago|hacemos|aplico|aplicamos|dejo|dejamos|doy|damos|ofrezco|ofrecemos|regalo|regalamos)\b[^.\n]{0,30}\b(descuento|rebaja|precio especial|mes(es)? gratis|cup[oó]n)/i],

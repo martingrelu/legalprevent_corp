@@ -59,7 +59,7 @@ begin
 
   -- 3. Consentimiento con fecha y versión, por separado.
   set local role anon;
-  v := public.submit_lead('{"email":"v1@example.com","privacy_accepted":true}');
+  v := public.submit_lead('{"email":"v1@example.com","privacy_accepted":true,"privacy_policy_version":"2026-06-04"}');
   reset role;
   v_id := (v->>'id')::uuid;
   perform 1 from public.leads
@@ -73,7 +73,7 @@ begin
   end if;
 
   set local role anon;
-  v := public.submit_lead('{"email":"v2@example.com","privacy_accepted":true,"commercial_consent":true,"commercial_consent_version":"2026-06-04"}');
+  v := public.submit_lead('{"email":"v2@example.com","privacy_accepted":true,"privacy_policy_version":"2026-06-04","commercial_consent":true,"commercial_consent_version":"2026-06-04"}');
   reset role;
   v_id := (v->>'id')::uuid;
   perform 1 from public.leads
@@ -104,7 +104,7 @@ begin
     if sqlerrm like 'FALLO:%' then raise; end if;
   end;
   set local role anon;
-  v := public.submit_diagnostic('{"email":"diag@example.com","privacy_accepted":true}');
+  v := public.submit_diagnostic('{"email":"diag@example.com","privacy_accepted":true,"privacy_policy_version":"2026-06-04"}');
   reset role;
   perform 1 from public.diagnostics
    where id = (v->>'id')::uuid and privacy_accepted_at is not null and privacy_policy_version = '2026-06-04';

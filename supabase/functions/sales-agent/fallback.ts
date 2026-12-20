@@ -15,7 +15,7 @@ const PARTNER = /\b(partner|gestor[ií]a|asesor[ií]a|despacho|cartera de client
 export function intentByRules(message: string): Intent {
   const text = message.toLowerCase();
   if (PARTNER.test(text)) return "partner_gestoria";
-  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste)\b/.test(text)) return "precios";
+  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste|anual|mensual)\b/.test(text)) return "precios";
   if (/\bdemo|demostraci[oó]n\b/.test(text)) return "demo";
   if (/\bdiagn[oó]stico\b/.test(text)) return "diagnostico";
   if (/\b(contratar|comprar|suscrib|alta)\b/.test(text)) return "contratar";
@@ -54,6 +54,9 @@ export function fallbackReply(message: string, reason: FallbackReason): { reply:
       reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 (199 €/mes + IVA) está pensado para gestorías, asesorías y despachos. El acceso es por solicitud.`,
       intent, actions: ["link:partner", "form:partner"],
     };
+  }
+  if (intent === "precios" && /\banual\b/i.test(message)) {
+    return { reply: `${intro} Los planes anuales son Starter 261 €, Pyme 711 € y Business 1.341 € al año, más IVA aplicable (tres meses gratis). Partner 2027 tiene modalidad mensual y acceso por solicitud.`, intent, actions: ["link:precios", "form:demo"] };
   }
   if (intent === "precios" || intent === "contratar") {
     return {

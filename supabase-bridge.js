@@ -44,7 +44,7 @@
 
   // Versiones de los textos que ve el visitante al marcar las casillas. El
   // servidor valida que existan y estén vigentes, y registra la fecha.
-  const CONSENT_VERSIONS = { privacy: "2026-06-04", commercial: "2026-06-04" };
+  const CONSENT_VERSIONS = { privacy: "2026-12-20", commercial: "2026-06-04" };
 
   // Un checkbox marcado llega como "on" desde FormData; los flujos que ya
   // conocen el valor pasan un booleano. Cualquier otro valor cuenta como "no".

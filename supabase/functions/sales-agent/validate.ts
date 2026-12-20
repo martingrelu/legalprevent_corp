@@ -21,6 +21,7 @@ const UNEXPECTED_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherite
 const ALLOWED_HOSTS = new Set(["legalprevent.com", "www.legalprevent.com", "legalprevent.legal"]);
 const MONEY = /(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)/gi;
 const FORBIDDEN: Array<[string, RegExp]> = [
+  ["oferta_partner_caducada", /Partner Fundador|sin l[ií]mite de empresas|150 generaciones (?:mediante )?IA por empresa/i],
   ["porcentaje", /\d+(?:[.,]\d+)?\s?%/],
   ["multiplicador", /\b\d+(?:[.,]\d+)?\s?x\b/i],
   ["descuento_concedido", /\b(te|le|os|les)\s+(hago|hacemos|aplico|aplicamos|dejo|dejamos|doy|damos|ofrezco|ofrecemos|regalo|regalamos)\b[^.\n]{0,30}\b(descuento|rebaja|precio especial|mes(es)? gratis|cup[oó]n)/i],

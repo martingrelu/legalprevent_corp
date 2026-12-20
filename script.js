@@ -24,7 +24,7 @@ const ensureCookieUi = () => {
     `<div class="cookie-banner" data-cookie-banner role="dialog" aria-labelledby="cookie-title" aria-modal="false" hidden>
       <div>
         <strong id="cookie-title">Configuración de cookies</strong>
-        <p>Utilizamos cookies técnicas necesarias y, solo con tu consentimiento, cookies analíticas, de personalización y de marketing. Puedes aceptar, rechazar o configurar tus preferencias.</p>
+        <p>Esta web utiliza almacenamiento técnico y preferencias de navegación. Actualmente no activa cookies de análisis, personalización ni publicidad. Puedes gestionar tus preferencias.</p>
       </div>
       <div class="cookie-actions">
         <button class="btn btn-secondary" type="button" data-cookie-config>Configurar</button>
@@ -35,7 +35,7 @@ const ensureCookieUi = () => {
     <div class="cookie-modal" data-cookie-modal hidden>
       <div class="cookie-panel" role="dialog" aria-modal="true" aria-labelledby="cookie-config-title">
         <h2 id="cookie-config-title">Preferencias de cookies</h2>
-        <p>Gestiona el consentimiento por categorías. Las cookies técnicas son necesarias para que la web funcione.</p>
+        <p>Gestiona tus preferencias. Las opciones de análisis, personalización y marketing no están activadas actualmente. El almacenamiento técnico permite el funcionamiento de la web.</p>
         <label class="toggle-row"><input type="checkbox" checked disabled /><span>Cookies técnicas</span></label>
         <label class="toggle-row"><input type="checkbox" data-cookie-category="analytics" /><span>Cookies analíticas</span></label>
         <label class="toggle-row"><input type="checkbox" data-cookie-category="personalization" /><span>Cookies de personalización</span></label>
@@ -169,7 +169,7 @@ const saveConsent = (preferences) => {
     personalization: Boolean(preferences.personalization),
     marketing: Boolean(preferences.marketing),
     savedAt: new Date().toISOString(),
-    version: "2026-06-04"
+    version: "2026-12-20"
   };
 
   localStorage.setItem(consentKey, JSON.stringify(value));
@@ -180,7 +180,12 @@ const saveConsent = (preferences) => {
 
 const getStoredConsent = () => {
   try {
-    return JSON.parse(localStorage.getItem(consentKey) || "null");
+    const stored = JSON.parse(localStorage.getItem(consentKey) || "null");
+    if (!stored || !stored.savedAt) return null;
+    const savedAt = new Date(stored.savedAt);
+    if (Number.isNaN(savedAt.getTime())) return null;
+    savedAt.setUTCMonth(savedAt.getUTCMonth() + 24);
+    return savedAt.getTime() > Date.now() ? stored : null;
   } catch {
     return null;
   }

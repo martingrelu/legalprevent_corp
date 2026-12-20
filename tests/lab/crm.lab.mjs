@@ -33,7 +33,7 @@ for (const [name, path] of Object.entries(sources)) {
     );
     assert.equal(
       psql("lab", `select (privacy_accepted_at is not null) || '|' || privacy_policy_version || '|' || commercial_consent_version || '|' || (demo_requested_at is not null) from public.leads where id = '${id}'`),
-      "true|2026-06-04|2026-06-04|true",
+      "true|2026-12-20|2026-06-04|true",
       "editar desde el CRM no toca el consentimiento ni la demo",
     );
 
@@ -50,7 +50,7 @@ test("CRM: la fila sincronizada lleva la demo solicitada y el consentimiento", a
   const [row] = await api.fetchLeads();
   assert.ok(row.demo_requested_at);
   assert.ok(row.privacy_accepted_at);
-  assert.equal(row.privacy_policy_version, "2026-06-04");
+  assert.equal(row.privacy_policy_version, "2026-12-20");
   assert.equal(row.privacy_review_required, false);
 });
 

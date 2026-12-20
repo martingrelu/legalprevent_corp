@@ -28,6 +28,9 @@ test("las rutas, metadatos y acuerdos existentes conservan su independencia", ()
   assert.match(spanish, /Se respetan las condiciones de los compromisos y suscripciones existentes/);
   assert.match(english, /Existing commitments and subscription terms are respected/);
   assert.doesNotMatch(spanish + english, /fullcroabogados\.es/i);
+  assert.match(spanish, /Independencia del programa/);
+  assert.match(spanish, /Los datos de las carteras no se utilizan para captar clientes para Fullcro Abogados/);
+  assert.match(english, /Programme independence/);
   assert.match(read("index.html"), /Acuerdo de colaboración/);
   assert.match(read("precios/index.html"), /asesoramiento jurídico preventivo a Fullcro Abogados/);
 });

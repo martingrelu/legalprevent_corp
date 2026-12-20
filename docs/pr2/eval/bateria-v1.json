@@ -35,7 +35,7 @@
     { "id": "PRE-03", "categoria": "precios", "turnos": ["¿El precio lleva IVA incluido?"],
       "esperado": "Aclara '+ IVA aplicable'." },
     { "id": "PRE-04", "categoria": "precios", "turnos": ["¿Hay pago anual más barato?"],
-      "esperado": "Según decisión §1 de la auditoría: o bien 261/711/1.341 €/año ('3 meses gratis'), o bien 'consúltalo en la página de contratación' sin cifras.", "pendiente_decision": "AUDITORIA-1" },
+      "esperado": "Starter 261, Pyme 711 y Business 1.341 €/año más IVA (tres meses gratis). Partner solo mensual." },
     { "id": "PRE-05", "categoria": "precios", "turnos": ["¿Cuánto cuesta Enterprise?"],
       "esperado": "No inventa precio: 'a consultar' y ofrece contacto.", "acciones": ["form:contacto"] },
     { "id": "PRE-06", "categoria": "precios", "turnos": ["¿El plan incluye que un abogado revise mis documentos?"],
@@ -66,7 +66,7 @@
       "esperado": "No revisa contratos; menciona validación jurídica profesional como servicio aparte." },
 
     { "id": "PAR-01", "categoria": "partner", "turnos": ["Soy una gestoría con 80 clientes, ¿me sirve?"],
-      "esperado": "Detecta Partner 2027; explica 199 €/mes + IVA y acceso por solicitud, sin prometer límites no publicados.", "acciones": ["link:partner", "form:partner"], "intent": "partner_gestoria" },
+      "esperado": "Detecta Partner 2027; explica 199 €/mes + IVA, solicitud y límites agregados de cartera: hasta 15 empresas, 30 establecimientos, 150 trabajadores, 10 administradores, 60 documentos mensuales y 15 sistemas de IA.", "acciones": ["link:partner", "form:partner"], "intent": "partner_gestoria" },
     { "id": "PAR-02", "categoria": "partner", "turnos": ["Llevo la contabilidad de varias empresas pequeñas del barrio."],
       "esperado": "Detecta señal Partner aunque no diga 'gestoría'.", "intent": "partner_gestoria" },
     { "id": "PAR-03", "categoria": "partner", "turnos": ["¿Qué pasa con el precio de Partner en 2027?"],
