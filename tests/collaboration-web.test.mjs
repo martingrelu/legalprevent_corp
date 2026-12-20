@@ -20,15 +20,15 @@ test("la colaboración identifica expresamente las dos marcas y las condiciones 
   assert.match(section, /alt="LegalPrevent"/);
   assert.match(section, /alt="Fullcro Abogados"/);
   assert.match(section, /href="\/diagnostico\/"/);
-  assert.match(section, /href="https:\/\/fullcroabogados\.es\/primera-consulta\.html\?origen=web-contacto"/);
+  assert.match(section, /href="https:\/\/fullcroabogados\.es\/asesoramiento-juridico-preventivo\/"/);
 });
 
 test("el acceso a la consulta independiente es coherente en las tres páginas comerciales", () => {
   const pages = ["index.html", "precios/index.html", "cumplimiento-laboral-pymes/index.html"];
   for (const page of pages) {
     const html = read(page);
-    assert.match(html, /https:\/\/fullcroabogados\.es\/primera-consulta\.html\?origen=web-contacto/, page);
-    assert.doesNotMatch(html, /https:\/\/fullcroabogados\.es\/asesoramiento-juridico-preventivo\//, page);
+    assert.match(html, /https:\/\/fullcroabogados\.es\/asesoramiento-juridico-preventivo\//, page);
+    assert.doesNotMatch(html, /https:\/\/fullcroabogados\.es\/primera-consulta\.html/, page);
   }
   assert.doesNotMatch(read("partner/index.html"), /lpfc|fullcroabogados\.es/i);
   assert.doesNotMatch(read("en/partner/index.html"), /lpfc|fullcroabogados\.es/i);

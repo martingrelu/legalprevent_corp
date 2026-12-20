@@ -213,7 +213,7 @@ test("envía la versión de la política de privacidad y, solo si hay consentimi
   const sin = loadBridge();
   await sin.api.createLead(demoInput);
   const record = submittedLead(sin.calls);
-  assert.equal(record.privacy_policy_version, "2026-06-04");
+  assert.equal(record.privacy_policy_version, "2026-12-20");
   assert.equal("commercial_consent_version" in record, false);
 
   const con = loadBridge();
@@ -222,7 +222,7 @@ test("envía la versión de la política de privacidad y, solo si hay consentimi
 
   const diag = loadBridge();
   await diag.api.createDiagnostic({ payload: { company: { email: "ana@empresa.es" } }, privacyAccepted: true });
-  assert.equal(diag.calls.find((call) => call.url.endsWith("/rpc/submit_diagnostic")).body.p_payload.privacy_policy_version, "2026-06-04");
+  assert.equal(diag.calls.find((call) => call.url.endsWith("/rpc/submit_diagnostic")).body.p_payload.privacy_policy_version, "2026-12-20");
 });
 
 test("límite superado: informa rate_limited, no pide aviso y no guarda nada en el navegador", async () => {

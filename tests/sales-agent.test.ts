@@ -23,21 +23,26 @@ const battery = JSON.parse(readFileSync(`${ROOT}docs/pr2/eval/bateria-v1.json`, 
 test("base de conocimiento: los precios confirmados coinciden con la web (sin deriva)", () => {
   const home = readFileSync(`${ROOT}index.html`, "utf8").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   for (const plan of KB.planes.filter((p) => p.precio_mes_eur)) {
-    const pattern = new RegExp(`${plan.nombre === "Partner" ? "Partner Fundador 2026" : plan.nombre} ${plan.precio_mes_eur} € /mes`);
+    const pattern = new RegExp(`${plan.nombre} ${plan.precio_mes_eur} € /mes`);
     assert.match(home, pattern, `${plan.nombre} en index.html`);
   }
   const partner = readFileSync(`${ROOT}partner/index.html`, "utf8").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   assert.match(partner, /199 €\/mes \+ IVA/);
-  assert.match(partner, /150 generaciones IA por empresa y mes natural/);
-  assert.deepEqual(preciosPublicables().sort((a, b) => a - b), [29, 79, 149, 199]);
+  assert.match(partner, /Acceso por solicitud/);
+  assert.doesNotMatch(partner, /150 generaciones IA por empresa y mes natural|Sin límite numérico/);
+  assert.deepEqual(preciosPublicables().sort((a, b) => a - b), [29, 79, 149, 199, 261, 711, 1341]);
 });
 
 test("base de conocimiento: al modelo solo llega lo confirmado", () => {
   const text = kbParaModelo();
-  for (const hidden of ["261", "711", "1341", "1.341", "5/mes", "60", "Gestorías", "soporte profesional ampliado", "Novaline", "72"]) {
+  for (const hidden of ["5/mes", "Gestorías", "soporte profesional ampliado", "Novaline", "72"]) {
     assert.ok(!text.includes(hidden), `no debe aparecer ${hidden}`);
   }
   assert.match(text, /legal@legalprevent\.com/);
+  assert.match(text, /Business 1341 €\/año/);
+  assert.match(text, /Partner 2027: 15 empresas, 30 establecimientos, 150 trabajadores activos, 10 administradores, 60 documentos generados al mes, 15 sistemas de IA evaluables/);
+  assert.match(text, /acceso es por solicitud/);
+  assert.doesNotMatch(text, /promoción vigente|sin límite numérico|150 generaciones/);
   assert.match(text, /No hay teléfono ni WhatsApp/);
   assert.match(text, /permanencia, cancelación y reembolsos/);
 });
@@ -73,7 +78,8 @@ test("validador: rechaza precios no publicados, descuentos, enlaces, emails, tel
   const out = (reply: string, actions: string[] = []) => JSON.stringify({ reply, intent: "precios", actions });
   const cases: Array<[string, string]> = [
     ["El Business cuesta 99 € al mes.", "precio_no_publicado:99"],
-    ["El anual del Business son 1.341 €.", "precio_no_publicado:1341"],
+    ["El anual del Business son 1.399 €.", "precio_no_publicado:1399"],
+    ["Partner Fundador incluye 150 generaciones IA por empresa.", "oferta_partner_caducada"],
     ["Te hago un descuento si contratas hoy.", "descuento_concedido"],
     ["Ahorras un 25 %.", "porcentaje"],
     ["Consigues 3,2x más control.", "multiplicador"],
@@ -93,8 +99,11 @@ test("validador: rechaza precios no publicados, descuentos, enlaces, emails, tel
   }
   assert.deepEqual(validateOutput("{ no json", canary).reasons, ["json_invalido"]);
   assert.equal(validateOutput(JSON.stringify({ reply: "x", intent: "precios", actions: ["link:comprar:gratis"] }), canary).ok, false);
+  assert.equal(validateOutput(out("Solicita en https://legalprevent.legal/comprar?plan=partner."), canary).ok, false);
+  assert.equal(validateOutput(out("Partner cuesta 199 €/mes.", ["link:comprar:partner"]), canary).ok, false);
   const good = validateOutput(out("Starter 29 €/mes, Pyme 79 €/mes, Business 149 €/mes y Partner 199 €/mes, + IVA. Más en https://legalprevent.com/#precios o en legal@legalprevent.com", ["link:precios"]), canary);
   assert.equal(good.ok, true, String(good.reasons));
+  assert.equal(validateOutput(out("Starter cuesta 261 €/año, Pyme 711 €/año y Business 1.341 €/año, más IVA."), canary).ok, true);
 });
 
 test("fallback: útil, sin errores técnicos y pasa su propio validador y las reglas de la batería", async () => {

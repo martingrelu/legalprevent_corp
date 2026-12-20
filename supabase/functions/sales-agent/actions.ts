@@ -24,7 +24,7 @@ const PLAN_NAMES: Record<string, string> = Object.fromEntries(KB.planes.map((pla
 export function resolveAction(id: Action): ResolvedAction {
   if (id === "link:diagnostico") return { id, label: "Hacer el diagnóstico gratuito", url: ENLACES.diagnostico };
   if (id === "link:precios") return { id, label: "Ver planes y precios", url: ENLACES.precios };
-  if (id === "link:partner") return { id, label: "Conocer el plan Partner", url: ENLACES.partner };
+  if (id === "link:partner") return { id, label: "Conocer Partner 2027 y solicitar acceso", url: ENLACES.partner };
   if (id === "form:demo") return { id, label: "Solicitar una demo", form: "demo" };
   if (id === "form:contacto") return { id, label: "Dejar mis datos de contacto", form: "contacto" };
   if (id === "form:partner") return { id, label: "Hablar con el equipo sobre Partner", form: "contacto" };

@@ -29,6 +29,6 @@ La aclaración debe estar próxima a las llamadas a la acción. En LegalPrevent 
 
 ## Responsabilidades y enlaces
 
-LegalPrevent.com se implementa en el repositorio corporativo. Fullcroabogados.es es administrada por su titular y Muse. Su nueva página se recomienda en /asesoramiento-juridico-preventivo/. Hasta que esté publicada y verificada con HTTP 200, los tres enlaces comerciales de LegalPrevent conducen al formulario existente https://fullcroabogados.es/primera-consulta.html?origen=web-contacto. Tras la publicación, se puede sustituir ese destino por la nueva página en index.html, precios/index.html y cumplimiento-laboral-pymes/index.html, actualizando el test de colaboración y verificando los enlaces.
+LegalPrevent.com se implementa en el repositorio corporativo. Fullcroabogados.es es administrada por su titular y Muse. Su nueva página se recomienda en /asesoramiento-juridico-preventivo/. La URL está publicada, responde HTTP 200 y contiene el acuerdo. Los tres enlaces comerciales de la versión preparada conducen a https://fullcroabogados.es/asesoramiento-juridico-preventivo/ en index.html, precios/index.html y cumplimiento-laboral-pymes/index.html, con el test de colaboración actualizado.
 
 Se conserva el enfoque propio de LegalPrevent Partner sin promoción del despacho en su página. No se alteran los servicios, precios, contratación, condiciones, aplicaciones ni datos de ninguna marca.

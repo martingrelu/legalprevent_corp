@@ -72,7 +72,7 @@
     }
     if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
     if (url.hostname === "legalprevent.com" || url.hostname === "www.legalprevent.com") return true;
-    return url.hostname === "legalprevent.legal" && url.pathname === "/comprar" && /^\?plan=[a-z]+$/.test(url.search) && !url.hash;
+    return url.hostname === "legalprevent.legal" && url.pathname === "/comprar" && /^\?plan=(?:starter|pyme|business)$/.test(url.search) && !url.hash;
   }
 
   // Acción del servidor → qué pinta el widget. Cualquier otra cosa se descarta.

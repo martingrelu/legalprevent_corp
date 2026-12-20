@@ -148,6 +148,7 @@ for (const mode of ["public", "private"] as const) {
 
 test("lista cerrada intacta: la acción añadida ya existía y no tiene URL", () => {
   assert.ok(ACTIONS.includes("form:contacto"));
-  assert.equal(ACTIONS.length, 11);
+  assert.equal(ACTIONS.length, 10);
+  assert.ok(!ACTIONS.some(action => String(action) === "link:comprar:partner"));
   assert.deepEqual(resolveAction("form:contacto"), { id: "form:contacto", label: "Dejar mis datos de contacto", form: "contacto" });
 });

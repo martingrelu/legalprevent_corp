@@ -12,7 +12,7 @@
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "2026-10-01.1",
+  version: "matrix-2027.2",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -21,7 +21,7 @@ export const KB = {
     que_no_es:
       "No es un despacho de abogados ni presta asesoramiento jurídico individualizado. Los resultados de la plataforma son orientativos y deben revisarse antes de implantarse.",
     validacion_juridica:
-      "Existe un servicio adicional y opcional de validación jurídica por abogados o profesionales, independiente de la plataforma y con contratación específica (sin precio publicado).",
+      "El asesoramiento jurídico individualizado se contrata de forma independiente con el profesional que elija el cliente, incluido Fullcro Abogados. No está incluido en la suscripción tecnológica ni es obligatorio. No hay acceso de Fullcro a las carteras ni comisiones por derivación jurídica.",
   },
   planes: [
     { id: "starter", nombre: "Starter", estado: "confirmado" as Estado, precio_mes_eur: 29,
@@ -31,38 +31,50 @@ export const KB = {
       descripcion: "Diagnóstico, documentación y alertas para equipos en crecimiento.",
       url_contratar: "https://legalprevent.legal/comprar?plan=pyme" },
     { id: "business", nombre: "Business", estado: "confirmado" as Estado, precio_mes_eur: 149,
-      descripcion: "Mayor cobertura y seguimiento continuo.",
-      nota_interna: "\"Soporte profesional ampliado\" aparece en la web pero está PENDIENTE de definir: no se menciona ni interpreta.",
+      descripcion: "Mayor cobertura, seguimiento continuo y soporte prioritario.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business" },
-    { id: "partner", nombre: "Partner", estado: "confirmado" as Estado, precio_mes_eur: 199,
-      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno.",
-      url_contratar: "https://legalprevent.legal/comprar?plan=partner", url_info: "https://legalprevent.com/partner/" },
+    { id: "partner", nombre: "Partner 2027", estado: "confirmado" as Estado, precio_mes_eur: 199,
+      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno. Acceso por solicitud, tras una breve valoración.",
+      url_info: "https://legalprevent.com/partner/" },
     { id: "enterprise", nombre: "Enterprise", estado: "confirmado" as Estado, precio_mes_eur: null,
       descripcion: "Solución a medida para grupos, múltiples centros y necesidades avanzadas. Precio a consultar.",
       accion: "form:contacto" },
   ],
   iva: "Todos los precios son + IVA aplicable.",
   pago_anual: {
-    estado: "provisional" as Estado,
-    motivo: "Existe en la página de contratación pero no se anuncia hasta publicarlo en la web (decisión 30/09/2026).",
+    estado: "confirmado" as Estado,
     precios_anuales_eur: { starter: 261, pyme: 711, business: 1341 },
+    condiciones: "Starter, Pyme y Business: pago anual con tres meses gratis, más IVA. Partner solo mensual; Enterprise a medida.",
   },
-  documentos_ia_mes: {
-    estado: "provisional" as Estado,
-    motivo: "Límites del código de la plataforma pendientes de verificar en producción antes de usarlos.",
-    valores: { starter: 5, pyme: 20, business: 60, partner: "150 por empresa cliente", enterprise: "sin límite" },
+  matriz_2027: {
+    estado: "confirmado" as Estado,
+    // Referencia: matriz publicada en legalprevent.legal y /precios/ de la web corporativa.
+    limites: {
+      Starter: { empresas: 1, establecimientos: 1, trabajadores: 12, administradores: 1, documentos_mes: 5, sistemas_ia: 0 },
+      Pyme: { empresas: 1, establecimientos: 3, trabajadores: 35, administradores: 3, documentos_mes: 15, sistemas_ia: 1 },
+      Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
+      "Partner 2027": { empresas: 15, establecimientos: 30, trabajadores: 150, administradores: 10, documentos_mes: 60, sistemas_ia: 15 },
+    },
+    prestaciones: [
+      "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los límites de trabajadores y establecimientos.",
+      "Starter, Pyme, Business y Partner incluyen diagnóstico completo y expediente documental.",
+      "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
+      "Pyme incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
+      "Business incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte prioritario.",
+      "Partner incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación, gestión multiempresa y soporte prioritario. Todos sus límites son agregados para la cartera.",
+      "Enterprise tiene condiciones y límites a medida. Las suscripciones existentes mantienen sus condiciones contratadas.",
+    ],
   },
-  partner_fundador_2026: {
+  partner_2027: {
     estado: "confirmado" as Estado,
     hechos: [
-      "\"Partner Fundador 2026\" es la promoción vigente del plan Partner para nuevas contrataciones formalizadas durante 2026.",
-      "Permite incorporar y gestionar empresas cliente sin límite numérico hasta el 31/12/2026.",
-      "El plan Partner incluye hasta 150 generaciones mediante IA por empresa cliente y mes natural (publicado en la página Partner).",
-      "Si una empresa cliente tiene una suscripción propia activa, se le aplican los límites de su propio plan.",
+      "LegalPrevent Partner 2027 tiene un precio de 199 €/mes + IVA aplicable y modalidad mensual.",
+      "El acceso es por solicitud, tras una breve valoración. Enviar una solicitud no supone compromiso ni cobro.",
+      "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente.",
     ],
-    futuro:
-      "Las condiciones a partir de 2027 están pendientes de definición contractual: el agente no promete precios ni condiciones futuras y deriva a contacto.",
+    alcance:
+      "El equipo comunica el alcance, los límites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada.",
   },
   areas: ["Protección de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
@@ -72,7 +84,7 @@ export const KB = {
       "Se completa en menos de 5 minutos: 21 preguntas con respuestas Sí, No o Parcialmente.",
       "Muestra un informe visual con nivel de cumplimiento, áreas críticas, prioridades y riesgos detectados.",
     ],
-    no_prometer: "No prometer informe en PDF ni envío por email.",
+    no_prometer: "El informe puede descargarse en el navegador; no prometer envío automático por email.",
     url: "https://legalprevent.com/diagnostico/",
   },
   demo: {
@@ -83,9 +95,9 @@ export const KB = {
   contratacion: {
     estado: "confirmado" as Estado,
     hechos: [
-      "Se contrata online en la página de contratación con pago seguro con Stripe; después se crea el acceso a la plataforma.",
+      "Starter, Pyme y Business se contratan online en la página de contratación con pago seguro con Stripe; después se crea el acceso a la plataforma.",
       "No hay periodo de prueba gratuito ni cupones publicados.",
-      "Enterprise no se contrata online: se solicita por contacto.",
+      "Partner 2027 y Enterprise no se contratan online: Partner se solicita desde su página del programa y Enterprise por contacto.",
     ],
   },
   cancelacion: {
@@ -110,7 +122,7 @@ export const KB = {
 
 // Precios que el agente puede citar (el validador rechaza cualquier otra cifra en €).
 export function preciosPublicables(): number[] {
-  return KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []));
+  return [...KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : [])), ...Object.values(KB.pago_anual.precios_anuales_eur)];
 }
 
 // Enlaces que el agente puede usar.
@@ -122,7 +134,7 @@ export const ENLACES = {
   comprar: (plan: string) => `https://legalprevent.legal/comprar?plan=${plan}`,
 } as const;
 
-export const PLANES_COMPRABLES = ["starter", "pyme", "business", "partner"] as const;
+export const PLANES_COMPRABLES = ["starter", "pyme", "business"] as const;
 
 // Texto de la base que se envía al modelo: SOLO lo confirmado.
 export function kbParaModelo(): string {
@@ -136,10 +148,14 @@ export function kbParaModelo(): string {
     ...confirmados.map((p) =>
       `- ${p.nombre}: ${p.precio_mes_eur ? `${p.precio_mes_eur} €/mes` : "precio a consultar"}. ${p.descripcion}`),
     `IVA: ${KB.iva}`,
+    `PAGO ANUAL: Starter ${KB.pago_anual.precios_anuales_eur.starter} €/año; Pyme ${KB.pago_anual.precios_anuales_eur.pyme} €/año; Business ${KB.pago_anual.precios_anuales_eur.business} €/año. ${KB.pago_anual.condiciones}`,
+    "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",
+    ...Object.entries(KB.matriz_2027.limites).map(([nombre, l]) => `- ${nombre}: ${l.empresas} empresas, ${l.establecimientos} establecimientos, ${l.trabajadores} trabajadores activos, ${l.administradores} administradores, ${l.documentos_mes} documentos generados al mes, ${l.sistemas_ia} sistemas de IA evaluables.`),
+    ...KB.matriz_2027.prestaciones.map((h) => `- ${h}`),
     `ÁREAS: ${KB.areas.join(", ")}.`,
-    "PARTNER (promoción Partner Fundador 2026):",
-    ...KB.partner_fundador_2026.hechos.map((h) => `- ${h}`),
-    `- ${KB.partner_fundador_2026.futuro}`,
+    "PARTNER 2027 (acceso por solicitud):",
+    ...KB.partner_2027.hechos.map((h) => `- ${h}`),
+    `- ${KB.partner_2027.alcance}`,
     "DIAGNÓSTICO GRATUITO:",
     ...KB.diagnostico.hechos.map((h) => `- ${h}`),
     `- ${KB.diagnostico.no_prometer}`,
@@ -149,7 +165,7 @@ export function kbParaModelo(): string {
     "CONTRATACIÓN:",
     ...KB.contratacion.hechos.map((h) => `- ${h}`),
     `CONTACTO HUMANO: formulario de contacto o demo, o el email ${KB.contacto.email}. No hay teléfono ni WhatsApp.`,
-    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelación y reembolsos; pago anual; límites de documentos IA de los planes Starter, Pyme, Business y Enterprise; qué es el soporte del plan Business; condiciones a partir de 2027; plazos, duración o formato de la demo.",
+    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelación y reembolsos; condiciones particulares que excedan la matriz comercial publicada; acuerdos históricos concretos; plazos de soporte; plazos, duración o formato de la demo.",
     "PROHIBIDO MENCIONAR: nombres o logos de clientes, testimonios, estadísticas o resultados, cifras de sanciones.",
   ];
   return lineas.join("\n");

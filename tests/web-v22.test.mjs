@@ -47,15 +47,17 @@ test("el diagnóstico real y el blog real permanecen intactos", () => {
   assert.match(read("blog/index.html"), /omnibus-iv-simplificacion-cumplimiento-empresarial/);
 });
 
-test("precios conserva los cuatro planes, Enterprise y el checkout oficial", () => {
+test("precios conserva planes y distingue contratación directa y acceso por solicitud", () => {
   const html = read("precios/index.html");
   for (const [plan, price] of [["starter", "29 €"], ["pyme", "79 €"], ["business", "149 €"], ["partner", "199 €"]]) {
     assert.match(html, new RegExp('id="' + plan + '"'));
     assert.match(html, new RegExp(">" + price.replace(" ", "\\s*") + "<"));
-    assert.match(html, new RegExp("https://legalprevent\\.legal/comprar\\?plan=" + plan));
+    if (plan !== "partner") assert.match(html, new RegExp("https://legalprevent\\.legal/comprar\\?plan=" + plan));
   }
   assert.match(html, /id="enterprise"/);
-  assert.match(html, /31\/12\/2026/);
+  assert.match(html, /Partner 2027/);
+  assert.match(html, /https:\/\/legalprevent\.legal\/partner#solicitud/);
+  assert.doesNotMatch(html, /comprar\?plan=partner|Sin límite de empresas cliente/);
   assert.match(html, /Solo mensual/);
 });
 
