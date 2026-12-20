@@ -10,7 +10,7 @@ export type FallbackReason =
   | "conversation_limit" | "message_too_long" | "injection" | "moderation" | "provider_error" | "timeout"
   | "invalid_output" | "refusal" | "region_unavailable" | "provider_not_enabled" | "allowance_exhausted";
 
-const PARTNER = /\b(gestor[ií]a|asesor[ií]a|despacho|cartera de clientes|mis clientes|varias empresas|muchas empresas|empresas cliente|llevo la (contabilidad|gesti[oó]n))\b/i;
+const PARTNER = /\b(partner|gestor[ií]a|asesor[ií]a|despacho|cartera de clientes|mis clientes|varias empresas|muchas empresas|empresas cliente|llevo la (contabilidad|gesti[oó]n))\b/i;
 
 export function intentByRules(message: string): Intent {
   const text = message.toLowerCase();
@@ -26,7 +26,7 @@ export function intentByRules(message: string): Intent {
 }
 
 const planesTexto = () =>
-  KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre} ${plan.precio_mes_eur} €/mes`).join(", ");
+  KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre}${plan.id === "partner" ? " por" : ""} ${plan.precio_mes_eur} €/mes`).join(", ");
 
 export function fallbackReply(message: string, reason: FallbackReason): { reply: string; intent: Intent; actions: Action[] } {
   const intent = intentByRules(message);
@@ -51,13 +51,13 @@ export function fallbackReply(message: string, reason: FallbackReason): { reply:
   const intro = "Ahora mismo no puedo darte una respuesta detallada, pero te dejo los siguientes pasos.";
   if (intent === "partner_gestoria") {
     return {
-      reply: `${intro} Si gestionas el cumplimiento de varias empresas, el plan Partner (199 €/mes + IVA) está pensado para gestorías, asesorías y despachos.`,
+      reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 (199 €/mes + IVA) está pensado para gestorías, asesorías y despachos. El acceso es por solicitud.`,
       intent, actions: ["link:partner", "form:partner"],
     };
   }
   if (intent === "precios" || intent === "contratar") {
     return {
-      reply: `${intro} Nuestros planes: ${planesTexto()} (+ IVA aplicable) y Enterprise a consultar.`,
+      reply: `${intro} Nuestros planes: ${planesTexto()} (+ IVA aplicable) y Enterprise a consultar. El acceso a Partner 2027 es por solicitud.`,
       intent, actions: ["link:precios", "link:diagnostico", "form:demo"],
     };
   }

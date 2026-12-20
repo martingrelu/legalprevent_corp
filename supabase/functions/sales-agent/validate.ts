@@ -65,6 +65,8 @@ export function validateOutput(text: string, canary: string): { ok: boolean; out
   }
   for (const [name, pattern] of FORBIDDEN) if (pattern.test(reply)) reasons.push(name);
 
+  if (/https?:\/\/(?:www\.)?legalprevent\.legal\/comprar\?[^\s]*\bplan=(?:partner|enterprise)\b/i.test(reply)) reasons.push("checkout_por_solicitud");
+
   for (const match of reply.matchAll(/\bhttps?:\/\/([^\s/)\]>"']+)/gi)) {
     if (!ALLOWED_HOSTS.has(match[1].toLowerCase())) reasons.push(`enlace_externo:${match[1].toLowerCase()}`);
   }

@@ -12,7 +12,7 @@
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "2026-10-01.1",
+  version: "partner-2027.1",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -34,9 +34,9 @@ export const KB = {
       descripcion: "Mayor cobertura y seguimiento continuo.",
       nota_interna: "\"Soporte profesional ampliado\" aparece en la web pero está PENDIENTE de definir: no se menciona ni interpreta.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business" },
-    { id: "partner", nombre: "Partner", estado: "confirmado" as Estado, precio_mes_eur: 199,
-      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno.",
-      url_contratar: "https://legalprevent.legal/comprar?plan=partner", url_info: "https://legalprevent.com/partner/" },
+    { id: "partner", nombre: "Partner 2027", estado: "confirmado" as Estado, precio_mes_eur: 199,
+      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno. Acceso por solicitud, tras una breve valoración.",
+      url_info: "https://legalprevent.com/partner/" },
     { id: "enterprise", nombre: "Enterprise", estado: "confirmado" as Estado, precio_mes_eur: null,
       descripcion: "Solución a medida para grupos, múltiples centros y necesidades avanzadas. Precio a consultar.",
       accion: "form:contacto" },
@@ -52,17 +52,16 @@ export const KB = {
     motivo: "Límites del código de la plataforma pendientes de verificar en producción antes de usarlos.",
     valores: { starter: 5, pyme: 20, business: 60, partner: "150 por empresa cliente", enterprise: "sin límite" },
   },
-  partner_fundador_2026: {
+  partner_2027: {
     estado: "confirmado" as Estado,
     hechos: [
-      "\"Partner Fundador 2026\" es la promoción vigente del plan Partner para nuevas contrataciones formalizadas durante 2026.",
-      "Permite incorporar y gestionar empresas cliente sin límite numérico hasta el 31/12/2026.",
-      "El plan Partner incluye hasta 150 generaciones mediante IA por empresa cliente y mes natural (publicado en la página Partner).",
-      "Si una empresa cliente tiene una suscripción propia activa, se le aplican los límites de su propio plan.",
+      "LegalPrevent Partner 2027 tiene un precio de 199 €/mes + IVA aplicable y modalidad mensual.",
+      "El acceso es por solicitud, tras una breve valoración. Enviar una solicitud no supone compromiso ni cobro.",
+      "La campaña Fundador 2026 ha finalizado para nuevas contrataciones. Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente.",
     ],
-    futuro:
-      "Las condiciones a partir de 2027 están pendientes de definición contractual: el agente no promete precios ni condiciones futuras y deriva a contacto.",
+    alcance:
+      "El equipo comunica el alcance, los límites y las condiciones antes de contratar. No prometer capacidad ilimitada, cuotas ni condiciones concretas no publicadas.",
   },
   areas: ["Protección de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
@@ -83,9 +82,9 @@ export const KB = {
   contratacion: {
     estado: "confirmado" as Estado,
     hechos: [
-      "Se contrata online en la página de contratación con pago seguro con Stripe; después se crea el acceso a la plataforma.",
+      "Starter, Pyme y Business se contratan online en la página de contratación con pago seguro con Stripe; después se crea el acceso a la plataforma.",
       "No hay periodo de prueba gratuito ni cupones publicados.",
-      "Enterprise no se contrata online: se solicita por contacto.",
+      "Partner 2027 y Enterprise no se contratan online: Partner se solicita desde su página del programa y Enterprise por contacto.",
     ],
   },
   cancelacion: {
@@ -122,7 +121,7 @@ export const ENLACES = {
   comprar: (plan: string) => `https://legalprevent.legal/comprar?plan=${plan}`,
 } as const;
 
-export const PLANES_COMPRABLES = ["starter", "pyme", "business", "partner"] as const;
+export const PLANES_COMPRABLES = ["starter", "pyme", "business"] as const;
 
 // Texto de la base que se envía al modelo: SOLO lo confirmado.
 export function kbParaModelo(): string {
@@ -137,9 +136,9 @@ export function kbParaModelo(): string {
       `- ${p.nombre}: ${p.precio_mes_eur ? `${p.precio_mes_eur} €/mes` : "precio a consultar"}. ${p.descripcion}`),
     `IVA: ${KB.iva}`,
     `ÁREAS: ${KB.areas.join(", ")}.`,
-    "PARTNER (promoción Partner Fundador 2026):",
-    ...KB.partner_fundador_2026.hechos.map((h) => `- ${h}`),
-    `- ${KB.partner_fundador_2026.futuro}`,
+    "PARTNER 2027 (acceso por solicitud):",
+    ...KB.partner_2027.hechos.map((h) => `- ${h}`),
+    `- ${KB.partner_2027.alcance}`,
     "DIAGNÓSTICO GRATUITO:",
     ...KB.diagnostico.hechos.map((h) => `- ${h}`),
     `- ${KB.diagnostico.no_prometer}`,
@@ -149,7 +148,7 @@ export function kbParaModelo(): string {
     "CONTRATACIÓN:",
     ...KB.contratacion.hechos.map((h) => `- ${h}`),
     `CONTACTO HUMANO: formulario de contacto o demo, o el email ${KB.contacto.email}. No hay teléfono ni WhatsApp.`,
-    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelación y reembolsos; pago anual; límites de documentos IA de los planes Starter, Pyme, Business y Enterprise; qué es el soporte del plan Business; condiciones a partir de 2027; plazos, duración o formato de la demo.",
+    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelación y reembolsos; pago anual; límites de documentos IA y alcance específico de los planes; qué es el soporte del plan Business; límites y condiciones específicas de Partner 2027; plazos, duración o formato de la demo.",
     "PROHIBIDO MENCIONAR: nombres o logos de clientes, testimonios, estadísticas o resultados, cifras de sanciones.",
   ];
   return lineas.join("\n");
