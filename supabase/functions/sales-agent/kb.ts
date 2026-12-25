@@ -60,7 +60,7 @@ export const KB = {
       "Starter, Pyme, Business y Partner incluyen diagnóstico completo y expediente documental.",
       "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
       "Pyme incluye Intelligence y Academy (catálogos en ampliación: no prometer cobertura total), evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
-      "Business incluye Intelligence y Academy (catálogos en ampliación: no prometer cobertura total), evaluación de IA dentro del límite, informes de implantación y soporte prioritario.",
+      "Business incluye Intelligence y Academy (catálogos en ampliación: no prometer cobertura total), evaluación de IA dentro del límite, informes de implantación y soporte prioritario (atención con preferencia en horario laborable, sin plazo de respuesta garantizado).",
       "Partner tiene tres modalidades (Inicial, Profesional y Gestionado) con gestión multiempresa; sus límites son agregados para la cartera. Las prestaciones de cada modalidad figuran en la comparativa de https://legalprevent.com/partner/#comparativa.",
       "Enterprise tiene condiciones y límites a medida. Las suscripciones existentes mantienen sus condiciones contratadas.",
     ],
