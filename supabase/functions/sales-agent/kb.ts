@@ -33,8 +33,9 @@ export const KB = {
     { id: "business", nombre: "Business", estado: "confirmado" as Estado, precio_mes_eur: 149,
       descripcion: "Mayor cobertura, seguimiento continuo y soporte prioritario.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business" },
-    { id: "partner", nombre: "Partner 2027", estado: "confirmado" as Estado, precio_mes_eur: 199,
-      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno. Acceso por solicitud, tras una breve valoración.",
+    // Partner 2027 tiene tres modalidades (ver partner_modalidades): precio_mes_eur es el «desde».
+    { id: "partner", nombre: "Partner 2027", estado: "confirmado" as Estado, precio_mes_eur: 79,
+      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno. Tres modalidades desde 79 €/mes. Acceso por solicitud y aprobación, tras una breve valoración.",
       url_info: "https://legalprevent.com/partner/" },
     { id: "enterprise", nombre: "Enterprise", estado: "confirmado" as Estado, precio_mes_eur: null,
       descripcion: "Solución a medida para grupos, múltiples centros y necesidades avanzadas. Precio a consultar.",
@@ -53,7 +54,6 @@ export const KB = {
       Starter: { empresas: 1, establecimientos: 1, trabajadores: 12, administradores: 1, documentos_mes: 5, sistemas_ia: 0 },
       Pyme: { empresas: 1, establecimientos: 3, trabajadores: 35, administradores: 3, documentos_mes: 15, sistemas_ia: 1 },
       Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
-      "Partner 2027": { empresas: 15, establecimientos: 30, trabajadores: 150, administradores: 10, documentos_mes: 60, sistemas_ia: 15 },
     },
     prestaciones: [
       "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los límites de trabajadores y establecimientos.",
@@ -61,20 +61,27 @@ export const KB = {
       "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
       "Pyme incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
       "Business incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte prioritario.",
-      "Partner incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación, gestión multiempresa y soporte prioritario. Todos sus límites son agregados para la cartera.",
+      "Partner tiene tres modalidades (Inicial, Profesional y Gestionado) con gestión multiempresa; sus límites son agregados para la cartera. Las prestaciones de cada modalidad figuran en la comparativa de https://legalprevent.com/partner/#comparativa.",
       "Enterprise tiene condiciones y límites a medida. Las suscripciones existentes mantienen sus condiciones contratadas.",
     ],
   },
+  // Modalidades Partner 2027. Precios, empresas cliente y resto de límites: aprobados (25/12/2026).
+  // El agente solo cita precio y empresas cliente y remite a la comparativa de la web para lo demás.
+  partner_modalidades: [
+    { id: "inicial", nombre: "Inicial", precio_mes_eur: 79, empresas: 10 },
+    { id: "profesional", nombre: "Profesional", precio_mes_eur: 199, empresas: 40 },
+    { id: "gestionado", nombre: "Gestionado", precio_mes_eur: 349, empresas: 60, soporte_tecnologico_horas_mes: 4 },
+  ],
   partner_2027: {
     estado: "confirmado" as Estado,
     hechos: [
-      "LegalPrevent Partner 2027 tiene un precio de 199 €/mes + IVA aplicable y modalidad mensual.",
-      "El acceso es por solicitud, tras una breve valoración. Enviar una solicitud no supone compromiso ni cobro.",
+      "LegalPrevent Partner 2027 tiene tres modalidades mensuales, + IVA aplicable: Inicial 79 €/mes (hasta 10 empresas cliente), Profesional 199 €/mes (hasta 40) y Gestionado 349 €/mes (hasta 60, con hasta 4 horas mensuales de soporte tecnológico sobre el uso de la plataforma, que no incluye asesoramiento jurídico).",
+      "El acceso es por solicitud y aprobación, tras una breve valoración. Enviar una solicitud no supone compromiso ni cobro.",
       "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente.",
     ],
     alcance:
-      "El equipo comunica el alcance, los límites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada.",
+      "El equipo comunica el alcance, los límites y las condiciones antes de contratar. Para el detalle de límites y prestaciones por modalidad, remitir a la comparativa de https://legalprevent.com/partner/#comparativa; no citar cifras de límites distintas de precio y empresas cliente. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan lo publicado. No existe un programa Fundador ni un plan Partner único de 199 € para 15 empresas.",
   },
   areas: ["Protección de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
@@ -122,7 +129,13 @@ export const KB = {
 
 // Precios que el agente puede citar (el validador rechaza cualquier otra cifra en €).
 export function preciosPublicables(): number[] {
-  return [...KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : [])), ...Object.values(KB.pago_anual.precios_anuales_eur)];
+  return [
+    ...new Set([
+      ...KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : [])),
+      ...KB.partner_modalidades.map((m) => m.precio_mes_eur),
+      ...Object.values(KB.pago_anual.precios_anuales_eur),
+    ]),
+  ];
 }
 
 // Enlaces que el agente puede usar.
@@ -146,7 +159,7 @@ export function kbParaModelo(): string {
     `VALIDACIÓN JURÍDICA: ${KB.empresa.validacion_juridica}`,
     "PLANES (precios mensuales):",
     ...confirmados.map((p) =>
-      `- ${p.nombre}: ${p.precio_mes_eur ? `${p.precio_mes_eur} €/mes` : "precio a consultar"}. ${p.descripcion}`),
+      `- ${p.nombre}: ${p.precio_mes_eur ? `${p.id === "partner" ? "desde " : ""}${p.precio_mes_eur} €/mes` : "precio a consultar"}. ${p.descripcion}`),
     `IVA: ${KB.iva}`,
     `PAGO ANUAL: Starter ${KB.pago_anual.precios_anuales_eur.starter} €/año; Pyme ${KB.pago_anual.precios_anuales_eur.pyme} €/año; Business ${KB.pago_anual.precios_anuales_eur.business} €/año. ${KB.pago_anual.condiciones}`,
     "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",

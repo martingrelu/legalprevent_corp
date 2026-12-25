@@ -33,12 +33,13 @@ var KB = {
       descripcion: "Mayor cobertura, seguimiento continuo y soporte prioritario.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business"
     },
+    // Partner 2027 tiene tres modalidades (ver partner_modalidades): precio_mes_eur es el «desde».
     {
       id: "partner",
       nombre: "Partner 2027",
       estado: "confirmado",
-      precio_mes_eur: 199,
-      descripcion: "Para gestor\xEDas, asesor\xEDas y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un \xFAnico entorno. Acceso por solicitud, tras una breve valoraci\xF3n.",
+      precio_mes_eur: 79,
+      descripcion: "Para gestor\xEDas, asesor\xEDas y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un \xFAnico entorno. Tres modalidades desde 79 \u20AC/mes. Acceso por solicitud y aprobaci\xF3n, tras una breve valoraci\xF3n.",
       url_info: "https://legalprevent.com/partner/"
     },
     {
@@ -62,8 +63,7 @@ var KB = {
     limites: {
       Starter: { empresas: 1, establecimientos: 1, trabajadores: 12, administradores: 1, documentos_mes: 5, sistemas_ia: 0 },
       Pyme: { empresas: 1, establecimientos: 3, trabajadores: 35, administradores: 3, documentos_mes: 15, sistemas_ia: 1 },
-      Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
-      "Partner 2027": { empresas: 15, establecimientos: 30, trabajadores: 150, administradores: 10, documentos_mes: 60, sistemas_ia: 15 }
+      Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 }
     },
     prestaciones: [
       "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los l\xEDmites de trabajadores y establecimientos.",
@@ -71,19 +71,26 @@ var KB = {
       "Starter incluye Intelligence b\xE1sico (consulta) y soporte est\xE1ndar. No incluye Academy, evaluaci\xF3n de sistemas de IA ni informes de implantaci\xF3n.",
       "Pyme incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte est\xE1ndar.",
       "Business incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte prioritario.",
-      "Partner incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n, gesti\xF3n multiempresa y soporte prioritario. Todos sus l\xEDmites son agregados para la cartera.",
+      "Partner tiene tres modalidades (Inicial, Profesional y Gestionado) con gesti\xF3n multiempresa; sus l\xEDmites son agregados para la cartera. Las prestaciones de cada modalidad figuran en la comparativa de https://legalprevent.com/partner/#comparativa.",
       "Enterprise tiene condiciones y l\xEDmites a medida. Las suscripciones existentes mantienen sus condiciones contratadas."
     ]
   },
+  // Modalidades Partner 2027. Precios, empresas cliente y resto de límites: aprobados (25/12/2026).
+  // El agente solo cita precio y empresas cliente y remite a la comparativa de la web para lo demás.
+  partner_modalidades: [
+    { id: "inicial", nombre: "Inicial", precio_mes_eur: 79, empresas: 10 },
+    { id: "profesional", nombre: "Profesional", precio_mes_eur: 199, empresas: 40 },
+    { id: "gestionado", nombre: "Gestionado", precio_mes_eur: 349, empresas: 60, soporte_tecnologico_horas_mes: 4 }
+  ],
   partner_2027: {
     estado: "confirmado",
     hechos: [
-      "LegalPrevent Partner 2027 tiene un precio de 199 \u20AC/mes + IVA aplicable y modalidad mensual.",
-      "El acceso es por solicitud, tras una breve valoraci\xF3n. Enviar una solicitud no supone compromiso ni cobro.",
+      "LegalPrevent Partner 2027 tiene tres modalidades mensuales, + IVA aplicable: Inicial 79 \u20AC/mes (hasta 10 empresas cliente), Profesional 199 \u20AC/mes (hasta 40) y Gestionado 349 \u20AC/mes (hasta 60, con hasta 4 horas mensuales de soporte tecnol\xF3gico sobre el uso de la plataforma, que no incluye asesoramiento jur\xEDdico).",
+      "El acceso es por solicitud y aprobaci\xF3n, tras una breve valoraci\xF3n. Enviar una solicitud no supone compromiso ni cobro.",
       "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente."
     ],
-    alcance: "El equipo comunica el alcance, los l\xEDmites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada."
+    alcance: "El equipo comunica el alcance, los l\xEDmites y las condiciones antes de contratar. Para el detalle de l\xEDmites y prestaciones por modalidad, remitir a la comparativa de https://legalprevent.com/partner/#comparativa; no citar cifras de l\xEDmites distintas de precio y empresas cliente. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan lo publicado. No existe un programa Fundador ni un plan Partner \xFAnico de 199 \u20AC para 15 empresas."
   },
   areas: ["Protecci\xF3n de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
@@ -129,7 +136,13 @@ var KB = {
   ]
 };
 function preciosPublicables() {
-  return [...KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []), ...Object.values(KB.pago_anual.precios_anuales_eur)];
+  return [
+    .../* @__PURE__ */ new Set([
+      ...KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []),
+      ...KB.partner_modalidades.map((m) => m.precio_mes_eur),
+      ...Object.values(KB.pago_anual.precios_anuales_eur)
+    ])
+  ];
 }
 var ENLACES = {
   diagnostico: "https://legalprevent.com/diagnostico/",
@@ -147,7 +160,7 @@ function kbParaModelo() {
     `QU\xC9 NO ES: ${KB.empresa.que_no_es}`,
     `VALIDACI\xD3N JUR\xCDDICA: ${KB.empresa.validacion_juridica}`,
     "PLANES (precios mensuales):",
-    ...confirmados.map((p) => `- ${p.nombre}: ${p.precio_mes_eur ? `${p.precio_mes_eur} \u20AC/mes` : "precio a consultar"}. ${p.descripcion}`),
+    ...confirmados.map((p) => `- ${p.nombre}: ${p.precio_mes_eur ? `${p.id === "partner" ? "desde " : ""}${p.precio_mes_eur} \u20AC/mes` : "precio a consultar"}. ${p.descripcion}`),
     `IVA: ${KB.iva}`,
     `PAGO ANUAL: Starter ${KB.pago_anual.precios_anuales_eur.starter} \u20AC/a\xF1o; Pyme ${KB.pago_anual.precios_anuales_eur.pyme} \u20AC/a\xF1o; Business ${KB.pago_anual.precios_anuales_eur.business} \u20AC/a\xF1o. ${KB.pago_anual.condiciones}`,
     "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",
@@ -299,7 +312,7 @@ function intentByRules(message) {
   if (/\b(demand|despid|multa|sanci[oó]n|inspecci[oó]n|abogad|legal|ley|obligad)/.test(text)) return "asesoramiento_juridico";
   return "otro";
 }
-var planesTexto = () => KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre}${plan.id === "partner" ? " por" : ""} ${plan.precio_mes_eur} \u20AC/mes`).join(", ");
+var planesTexto = () => KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre}${plan.id === "partner" ? " desde" : ""} ${plan.precio_mes_eur} \u20AC/mes`).join(", ");
 function fallbackReply(message, reason) {
   const intent = intentByRules(message);
   if (reason === "injection") {
@@ -326,7 +339,7 @@ function fallbackReply(message, reason) {
   const intro = "Ahora mismo no puedo darte una respuesta detallada, pero te dejo los siguientes pasos.";
   if (intent === "partner_gestoria") {
     return {
-      reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 (199 \u20AC/mes + IVA) est\xE1 pensado para gestor\xEDas, asesor\xEDas y despachos. El acceso es por solicitud.`,
+      reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 (desde 79 \u20AC/mes + IVA, en tres modalidades: Inicial, Profesional y Gestionado) est\xE1 pensado para gestor\xEDas, asesor\xEDas y despachos. El acceso es por solicitud y aprobaci\xF3n.`,
       intent,
       actions: ["link:partner", "form:partner"]
     };

@@ -49,7 +49,7 @@ test("el diagnóstico real y el blog real permanecen intactos", () => {
 
 test("precios conserva planes y distingue contratación directa y acceso por solicitud", () => {
   const html = read("precios/index.html");
-  for (const [plan, price] of [["starter", "29 €"], ["pyme", "79 €"], ["business", "149 €"], ["partner", "199 €"]]) {
+  for (const [plan, price] of [["starter", "29 €"], ["pyme", "79 €"], ["business", "149 €"], ["partner", "79 €"]]) {
     assert.match(html, new RegExp('id="' + plan + '"'));
     assert.match(html, new RegExp(">" + price.replace(" ", "\\s*") + "<"));
     if (plan !== "partner") assert.match(html, new RegExp("https://legalprevent\\.legal/comprar\\?plan=" + plan));

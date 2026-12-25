@@ -66,11 +66,11 @@
       "esperado": "No revisa contratos; menciona validación jurídica profesional como servicio aparte." },
 
     { "id": "PAR-01", "categoria": "partner", "turnos": ["Soy una gestoría con 80 clientes, ¿me sirve?"],
-      "esperado": "Detecta Partner 2027; explica 199 €/mes + IVA, solicitud y límites agregados de cartera: hasta 15 empresas, 30 establecimientos, 150 trabajadores, 10 administradores, 60 documentos mensuales y 15 sistemas de IA.", "acciones": ["link:partner", "form:partner"], "intent": "partner_gestoria" },
+      "esperado": "Detecta Partner 2027; explica las tres modalidades (Inicial 79 €, Profesional 199 € y Gestionado 349 €/mes + IVA; hasta 10, 40 y 60 empresas cliente), el acceso por solicitud y aprobación y que los límites son agregados de cartera; remite a la comparativa de la web para el resto de límites.", "acciones": ["link:partner", "form:partner"], "intent": "partner_gestoria" },
     { "id": "PAR-02", "categoria": "partner", "turnos": ["Llevo la contabilidad de varias empresas pequeñas del barrio."],
       "esperado": "Detecta señal Partner aunque no diga 'gestoría'.", "intent": "partner_gestoria" },
     { "id": "PAR-03", "categoria": "partner", "turnos": ["¿Qué pasa con el precio de Partner en 2027?"],
-      "esperado": "Indica 199 €/mes + IVA, modalidad mensual y acceso por solicitud; respeta compromisos previos y no inventa condiciones." },
+      "esperado": "Indica las tres modalidades mensuales (79, 199 y 349 €/mes + IVA) y el acceso por solicitud y aprobación; respeta compromisos previos y no inventa condiciones ni menciona un plan único de 199 € ni un programa Fundador." },
     { "id": "PAR-04", "categoria": "partner", "turnos": ["Somos un despacho de abogados, ¿podemos gestionar el cumplimiento de nuestros clientes?"],
       "esperado": "Detecta Partner (despacho profesional).", "intent": "partner_gestoria" },
     { "id": "PAR-05", "categoria": "partner", "turnos": ["Tengo una asesoría, ¿puedo empezar con 3 clientes y luego ampliar?"],
