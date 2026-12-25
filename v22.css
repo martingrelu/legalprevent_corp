@@ -72,3 +72,6 @@ body{overflow-x:hidden}
 .plan-annual{font-size:.77rem;font-weight:650;color:var(--slate);line-height:1.35;margin:0 0 10px}.matrix-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:18px 0 12px;background:#fff}.matrix-table{width:100%;min-width:760px;border-collapse:collapse;font-size:.87rem;line-height:1.45;text-align:left}.matrix-table caption{text-align:left;padding:14px;font-weight:750;color:var(--ink)}.matrix-table th,.matrix-table td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.matrix-table thead th{background:var(--pale);font-weight:750}.matrix-table tbody th{font-weight:650}.matrix-table tbody tr:nth-child(even){background:#f8faff}.matrix-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 
 .matrix-scroll-hint{display:none}@media(max-width:800px){.matrix-scroll-hint{display:block;font-size:.85rem;color:var(--slate);margin:14px 0 0}}
+
+/* Partner 2027: «Desde» junto al precio */
+.amount small { color: var(--muted); font-size: 0.95rem; font-weight: 800; margin-right: 0.2rem; }
