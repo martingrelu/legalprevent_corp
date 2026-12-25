@@ -66,11 +66,11 @@ var KB = {
       Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 }
     },
     prestaciones: [
-      "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los l\xEDmites de trabajadores y establecimientos.",
+      "Registro de jornada: est\xE1 en fase de validaci\xF3n con empresas piloto (fichaje, rectificaciones trazables e informes). No prometer que est\xE9 incluido en los planes ni disponibilidad general; no calcula horas extraordinarias ni sustituye la obligaci\xF3n de informar a la plantilla. Quien quiera participar en el piloto debe escribir al equipo.",
       "Starter, Pyme, Business y Partner incluyen diagn\xF3stico completo y expediente documental.",
       "Starter incluye Intelligence b\xE1sico (consulta) y soporte est\xE1ndar. No incluye Academy, evaluaci\xF3n de sistemas de IA ni informes de implantaci\xF3n.",
-      "Pyme incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte est\xE1ndar.",
-      "Business incluye Intelligence completo, Academy, evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte prioritario.",
+      "Pyme incluye Intelligence y Academy (cat\xE1logos en ampliaci\xF3n: no prometer cobertura total), evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte est\xE1ndar.",
+      "Business incluye Intelligence y Academy (cat\xE1logos en ampliaci\xF3n: no prometer cobertura total), evaluaci\xF3n de IA dentro del l\xEDmite, informes de implantaci\xF3n y soporte prioritario (atenci\xF3n con preferencia en horario laborable, sin plazo de respuesta garantizado).",
       "Partner tiene tres modalidades (Inicial, Profesional y Gestionado) con gesti\xF3n multiempresa; sus l\xEDmites son agregados para la cartera. Las prestaciones de cada modalidad figuran en la comparativa de https://legalprevent.com/partner/#comparativa.",
       "Enterprise tiene condiciones y l\xEDmites a medida. Las suscripciones existentes mantienen sus condiciones contratadas."
     ]
