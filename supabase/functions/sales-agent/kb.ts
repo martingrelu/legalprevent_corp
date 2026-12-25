@@ -56,7 +56,7 @@ export const KB = {
       Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
     },
     prestaciones: [
-      "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los límites de trabajadores y establecimientos.",
+      "Registro de jornada: está en fase de validación con empresas piloto (fichaje, rectificaciones trazables e informes). No prometer que esté incluido en los planes ni disponibilidad general; no calcula horas extraordinarias ni sustituye la obligación de informar a la plantilla. Quien quiera participar en el piloto debe escribir al equipo.",
       "Starter, Pyme, Business y Partner incluyen diagnóstico completo y expediente documental.",
       "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
       "Pyme incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
