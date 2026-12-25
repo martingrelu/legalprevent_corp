@@ -75,8 +75,8 @@ var KB = {
       "Enterprise tiene condiciones y l\xEDmites a medida. Las suscripciones existentes mantienen sus condiciones contratadas."
     ]
   },
-  // Modalidades Partner 2027. Precios y empresas cliente: aprobados. El resto de límites y prestaciones de la
-  // comparativa está pendiente de aprobación expresa: el agente NO las cita, remite a la comparativa de la web.
+  // Modalidades Partner 2027. Precios, empresas cliente y resto de límites: aprobados (25/12/2026).
+  // El agente solo cita precio y empresas cliente y remite a la comparativa de la web para lo demás.
   partner_modalidades: [
     { id: "inicial", nombre: "Inicial", precio_mes_eur: 79, empresas: 10 },
     { id: "profesional", nombre: "Profesional", precio_mes_eur: 199, empresas: 40 },
