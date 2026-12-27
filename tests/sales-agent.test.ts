@@ -65,6 +65,45 @@ test("base de conocimiento: Base y módulos según LP-02-M v1.1", () => {
   ]) assert.ok(text.includes(linea), linea);
 });
 
+test("comparación: las recomendaciones de plan completo salen de los precios", () => {
+  const p = KB.modular_2027.precios_mes_eur;
+  const modulos = { J: p["Registro de jornada"], C: p["Cumplimiento legal preventivo"], I: p["Intelligence"], A: p["Academy"], X: p["Compliance avanzado"] };
+  type Id = keyof typeof modulos;
+  const ids = Object.keys(modulos) as Id[];
+  const cuota = (sel: Id[], t: number) => Math.round((p["LegalPrevent Base"][t] + sel.reduce((s, m) => s + modulos[m][t], 0)) * 100) / 100;
+  const [starter, pyme, business] = ["starter", "pyme", "business"].map((id) => KB.planes.find((x) => x.id === id)!.precio_mes_eur as number);
+  // Todas las combinaciones contratables (Academy y Compliance requieren Cumplimiento).
+  const combinaciones = Array.from({ length: 31 }, (_, i) => ids.filter((_, b) => (i + 1) >> b & 1))
+    .filter((s) => s.includes("C") || !(s.includes("A") || s.includes("X")));
+  assert.equal(combinaciones.length, 19);
+  for (const [t, plan] of [[1, pyme], [2, business]]) {
+    for (const s of combinaciones) assert.equal(cuota(s, t) > plan, s.includes("C") && s.length >= 2, `tramo ${"ABC"[t]} ${s}`);
+  }
+  assert.ok(cuota(["J"], 0) < starter && cuota(["I"], 0) < starter);
+  assert.ok(cuota(["C"], 0) > starter);
+  assert.ok(cuota(ids, 0) > pyme);
+  const text = kbParaModelo();
+  assert.match(text, /CUÁNDO CONVIENE UN PLAN COMPLETO/);
+  for (const [nombre, precio] of [["Starter", starter], ["Pyme", pyme], ["Business", business]]) {
+    assert.ok(KB.modular_2027.comparacion.some((h) => h.includes(`${nombre} (${precio} €/mes)`)), String(nombre));
+  }
+});
+
+test("Partner: la orientación por número de empresas coincide con los límites", async () => {
+  const l = KB.matriz_2027.limites;
+  const [a, b, c] = [l["Partner Inicial"].empresas, l["Partner Profesional"].empresas, l["Partner Gestionado"].empresas];
+  const o = KB.partner_2027.orientacion;
+  assert.equal(o[0], `Hasta ${a} empresas cliente: Partner Inicial.`);
+  assert.equal(o[1], `De ${a + 1} a ${b} empresas cliente: Partner Profesional.`);
+  assert.equal(o[2], `De ${b + 1} a ${c} empresas cliente: Partner Gestionado.`);
+  assert.match(o[3], new RegExp(`Más de ${c} `));
+  const canary = await canaryFor(SECRET);
+  for (const [reply, actions] of [
+    ["Con 25 empresas te corresponde Partner Profesional: 199 €/mes + IVA, hasta 40 empresas cliente.", ["link:partner"]],
+    ["Con 30 trabajadores, si necesitas Cumplimiento y otro módulo, Pyme te cuesta menos: 79 €/mes + IVA.", ["link:precios", "link:modulos"]],
+  ] as const) assert.equal(validateOutput(JSON.stringify({ reply, intent: "planes", actions }), canary).ok, true, reply);
+});
+
 test("validador: admite los precios modulares y sigue rechazando otros decimales", async () => {
   const canary = await canaryFor(SECRET);
   const check = (reply: string, actions: string[] = []) => validateOutput(JSON.stringify({ reply, intent: "precios", actions }), canary);

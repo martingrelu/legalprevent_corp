@@ -14,7 +14,7 @@
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "matrix-2027.4",
+  version: "matrix-2027.5",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -86,6 +86,13 @@ export const KB = {
       "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente.",
     ],
+    orientacion: [
+      "Hasta 10 empresas cliente: Partner Inicial.",
+      "De 11 a 40 empresas cliente: Partner Profesional.",
+      "De 41 a 60 empresas cliente: Partner Gestionado.",
+      "Más de 60 empresas cliente: contacto con el equipo.",
+      "Es orientativo: también cuentan los establecimientos y trabajadores de toda la cartera. Academy, evaluación de IA e informes de implantación empiezan en Profesional; la asistencia tecnológica, en Gestionado.",
+    ],
     alcance:
       "El equipo comunica el alcance, los límites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada.",
   },
@@ -114,6 +121,13 @@ export const KB = {
       "Solo pago mensual, sin modalidad anual. Los cambios se aplican en la siguiente renovación, sin prorrateo.",
       "Más de 100 trabajadores o 10 establecimientos: Enterprise.",
       "Se configura y contrata online en https://legalprevent.legal/precios, opción «A tu medida», donde se ve el total.",
+    ],
+    // Una prueba recalcula estas afirmaciones con los precios de arriba y de los planes.
+    comparacion: [
+      "Hasta 12 trabajadores, 1 establecimiento y 1 administrador: Base con solo Registro de jornada o solo Intelligence cuesta menos que Starter. Si necesita Cumplimiento, Starter (29 €/mes) cuesta menos que Base + Cumplimiento e incluye también registro de jornada, salvo que necesite Intelligence completo, Academy o Compliance avanzado, que Starter no incluye.",
+      "Hasta 12 trabajadores y necesita los cinco módulos: Pyme (79 €/mes) cuesta menos que contratarlos por separado.",
+      "Hasta 35 trabajadores y 3 establecimientos: si necesita Cumplimiento y al menos otro módulo, Pyme (79 €/mes) cuesta menos y los incluye todos. Con menos módulos, la opción modular cuesta menos.",
+      "Hasta 100 trabajadores y 10 establecimientos: si necesita Cumplimiento y al menos otro módulo, Business (149 €/mes) cuesta menos y los incluye todos. Con menos módulos, la opción modular cuesta menos.",
     ],
   },
   areas: ["Protección de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
@@ -207,9 +221,12 @@ export function kbParaModelo(): string {
     ...KB.modular_2027.tramos.map((t) => `- Tramo ${t.nombre}: hasta ${t.trabajadores} trabajadores activos, ${t.establecimientos} establecimientos y ${t.administradores} administradores. Con Cumplimiento, ${t.documentos_mes} documentos al mes; con Academy, ${t.participantes} participantes; con Compliance avanzado, ${t.sistemas_ia} sistemas de IA.`),
     ...Object.entries(KB.modular_2027.precios_mes_eur).map(([nombre, [a, b, c]]) => `- ${nombre}: tramo A ${eur(a)} €/mes, tramo B ${eur(b)} €/mes, tramo C ${eur(c)} €/mes.`),
     ...KB.modular_2027.hechos.map((h) => `- ${h}`),
+    "CUÁNDO CONVIENE UN PLAN COMPLETO:",
+    ...KB.modular_2027.comparacion.map((h) => `- ${h}`),
     `ÁREAS: ${KB.areas.join(", ")}.`,
     "PARTNER 2027 (acceso por solicitud):",
     ...KB.partner_2027.hechos.map((h) => `- ${h}`),
+    ...KB.partner_2027.orientacion.map((h) => `- ${h}`),
     `- ${KB.partner_2027.alcance}`,
     "DIAGNÓSTICO GRATUITO:",
     ...KB.diagnostico.hechos.map((h) => `- ${h}`),
