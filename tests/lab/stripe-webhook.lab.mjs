@@ -37,7 +37,7 @@ const subscription = (status, extra = {}) => ({
   customer: "cus_lab1",
   status,
   cancel_at_period_end: false,
-  metadata: { plan: "pyme" },
+  metadata: { platform: "legalprevent", plan: "pyme" },
   items: { data: [{ id: "si_1", current_period_start: T0, current_period_end: T0 + 2_592_000 }] },
   ...extra,
 });
@@ -49,7 +49,7 @@ const invoice = (status, amountPaid) => ({
   currency: "eur",
   status,
   hosted_invoice_url: "https://invoice.stripe.com/i/lab",
-  parent: { type: "subscription_details", subscription_details: { subscription: "sub_lab1" } },
+  parent: { type: "subscription_details", subscription_details: { subscription: "sub_lab1", metadata: { platform: "legalprevent" } } },
 });
 const outcomes = () => psql("lab", "select string_agg(type || ':' || outcome, ',' order by event_created, received_at) from private.stripe_events");
 
@@ -58,7 +58,7 @@ beforeEach(() => psql("lab", "truncate public.checkout_sessions, public.subscrip
 test("alta completa con eventos de la API 2026-04-22: sesión, suscripción, cobro fallido y pagado", async () => {
   const events = [
     event("customer.created", { id: "cus_lab1", object: "customer", email: "ana@example.com" }, T0),
-    event("checkout.session.completed", { id: "cs_lab1", object: "checkout.session", customer: "cus_lab1", subscription: "sub_lab1", status: "complete", payment_status: "paid", customer_details: { email: "Ana@Example.com" }, metadata: { plan: "pyme" } }, T0 + 1),
+    event("checkout.session.completed", { id: "cs_lab1", object: "checkout.session", customer: "cus_lab1", subscription: "sub_lab1", status: "complete", payment_status: "paid", customer_details: { email: "Ana@Example.com", phone: "600000000" }, metadata: { platform: "legalprevent", plan: "pyme" } }, T0 + 1),
     event("customer.subscription.created", subscription("active"), T0 + 2),
     event("invoice.payment_failed", invoice("open", 0), T0 + 3),
     event("invoice.paid", invoice("paid", 3509), T0 + 4),
@@ -144,4 +144,18 @@ test("solo la service role puede registrar eventos", async () => {
     assert.match(await r.text(), /42501/);
   }
   assert.equal(psql("lab", "select count(*) from public.payments"), "0");
+});
+
+test("minimización: las filas nuevas no guardan el objeto de Stripe y el histórico no se altera", async () => {
+  psql("lab", `insert into public.subscriptions (stripe_subscription_id, status, payload, stripe_event_created) values ('sub_lab1', 'active', '{"object":"subscription","historico":true}', to_timestamp(${T0 - 100}))`);
+  assert.equal((await deliver(event("customer.subscription.updated", subscription("past_due"), T0))).status, 200);
+  assert.equal(psql("lab", "select status || '|' || (payload ->> 'historico') from public.subscriptions"), "past_due|true");
+
+  assert.equal((await deliver(event("invoice.payment_failed", invoice("open", 0), T0))).status, 200);
+  assert.equal((await deliver(event("invoice.paid", invoice("paid", 3509), T0 + 1))).status, 200);
+  assert.equal(psql("lab", "select status || '|' || payload::text from public.payments"), "paid|{}");
+
+  const session = { id: "cs_lab2", object: "checkout.session", status: "complete", customer_details: { email: "ana@example.com", name: "Ana", phone: "600000000" }, metadata: { platform: "legalprevent", plan: "pyme" } };
+  assert.equal((await deliver(event("checkout.session.completed", session, T0))).status, 200);
+  assert.deepEqual(JSON.parse(psql("lab", "select payload::text from public.checkout_sessions")), { customer_details: { email: "ana@example.com", name: "Ana" }, metadata: { plan: "pyme" } });
 });

@@ -30,7 +30,7 @@ const subscriptionCreated = {
       customer: "cus_123",
       status: "active",
       cancel_at_period_end: false,
-      metadata: { plan: "pyme" },
+      metadata: { platform: "legalprevent", plan: "pyme" },
       items: { data: [{ id: "si_1", current_period_start: 1_789_000_000, current_period_end: 1_791_592_000, price: { id: "price_1" } }] },
     },
   },
@@ -51,7 +51,7 @@ const invoicePaid = {
       currency: "eur",
       status: "paid",
       hosted_invoice_url: "https://invoice.stripe.com/i/x",
-      parent: { type: "subscription_details", subscription_details: { subscription: "sub_123", metadata: {} } },
+      parent: { type: "subscription_details", subscription_details: { subscription: "sub_123", metadata: { platform: "legalprevent" } } },
     },
   },
 };
@@ -168,20 +168,106 @@ test("API 2026-04-22: periodo de la suscripción desde sus items y suscripción 
 });
 
 test("formato antiguo (API anterior a 2025-03-31) sigue funcionando", () => {
-  const sub = mapEvent({ type: "customer.subscription.updated", data: { object: { id: "sub_1", current_period_start: 100, current_period_end: 200, items: { data: [] } } } });
+  const sub = mapEvent({ type: "customer.subscription.updated", data: { object: { id: "sub_1", metadata: { platform: "legalprevent" }, current_period_start: 100, current_period_end: 200, items: { data: [] } } } });
   assert.equal(sub.row.current_period_start, new Date(100_000).toISOString());
-  const invoice = mapEvent({ type: "invoice.payment_failed", data: { object: { id: "in_1", subscription: "sub_1", amount_paid: 0 } } });
+  const invoice = mapEvent({ type: "invoice.payment_failed", data: { object: { id: "in_1", subscription: "sub_1", subscription_details: { metadata: { platform: "legalprevent" } }, amount_paid: 0 } } });
   assert.equal(invoice.row.stripe_subscription_id, "sub_1");
 });
 
 test("checkout completado guarda el email del cliente; otros eventos se registran como ignorados", () => {
   const checkout = mapEvent({
     type: "checkout.session.completed",
-    data: { object: { id: "cs_1", customer: "cus_1", subscription: "sub_1", status: "complete", payment_status: "paid", customer_details: { email: "Ana@Empresa.es" }, metadata: { plan: "starter" } } },
+    data: { object: { id: "cs_1", customer: "cus_1", subscription: "sub_1", status: "complete", payment_status: "paid", customer_details: { email: "Ana@Empresa.es" }, metadata: { platform: "legalprevent", plan: "starter" } } },
   });
   assert.equal(checkout.kind, "checkout_session");
   assert.equal(checkout.row.customer_email, "Ana@Empresa.es");
   for (const type of ["customer.created", "invoice_payment.paid", "charge.succeeded"]) {
     assert.deepEqual(mapEvent({ type, data: { object: { id: "x" } } }), { kind: "ignored", row: {} });
+  }
+});
+
+// Minimización: del evento solo se conserva lo que el CRM utiliza.
+const checkoutFull = {
+  id: "evt_1Checkout",
+  object: "event",
+  created: NOW - 10,
+  type: "checkout.session.completed",
+  data: {
+    object: {
+      id: "cs_full",
+      object: "checkout.session",
+      customer: "cus_1",
+      subscription: "sub_1",
+      status: "complete",
+      payment_status: "paid",
+      expires_at: 1_790_086_400,
+      url: "https://checkout.stripe.com/c/no-guardar",
+      client_secret: "no-guardar-secreto",
+      client_reference_id: "no-guardar-ref",
+      custom_fields: [{ key: "notas", text: { value: "no-guardar-notas" } }],
+      shipping_details: { name: "no-guardar-envio" },
+      metadata: { platform: "legalprevent", plan: "pyme", companyId: "no-guardar-empresa", userId: "no-guardar-usuario" },
+      customer_details: {
+        name: "Empresa Ficticia SL",
+        email: "ana@example.com",
+        phone: "no-guardar-telefono",
+        tax_exempt: "none",
+        tax_ids: [{ type: "es_cif", value: "B00000000" }, { type: "eu_vat", value: "no-guardar-segundo" }],
+        address: { line1: "Calle Uno 1", line2: null, postal_code: "28001", city: "Madrid", state: "no-guardar-provincia", country: "ES" },
+      },
+    },
+  },
+};
+
+test("minimización: de la sesión solo se guarda la lista blanca que usa el CRM", async () => {
+  const { calls, deps } = setup();
+  const payload = JSON.stringify(checkoutFull);
+  assert.equal((await handleRequest(post(payload, sign(payload)), deps)).status, 200);
+  assert.deepEqual(calls[0].body.p_row.payload, {
+    customer_details: {
+      name: "Empresa Ficticia SL",
+      email: "ana@example.com",
+      address: { line1: "Calle Uno 1", postal_code: "28001", city: "Madrid", country: "ES" },
+      tax_ids: [{ value: "B00000000" }],
+    },
+    metadata: { plan: "pyme" },
+    expires_at: 1_790_086_400,
+  });
+  assert.doesNotMatch(JSON.stringify(calls[0].body), /no-guardar/);
+});
+
+test("minimización: suscripción y factura no conservan el objeto; las columnas no cambian", async () => {
+  const extra = { customer_email: "no-guardar@example.com", customer_address: { line1: "no-guardar" }, default_payment_method: "no-guardar", lines: { data: [{ description: "no-guardar" }] } };
+  for (const event of [subscriptionCreated, invoicePaid]) {
+    const { calls, deps } = setup();
+    const payload = JSON.stringify({ ...event, data: { object: { ...event.data.object, ...extra } } });
+    assert.equal((await handleRequest(post(payload, sign(payload)), deps)).status, 200);
+    const row = calls[0].body.p_row;
+    assert.deepEqual(row.payload, {});
+    assert.equal(row.stripe_customer_id, "cus_123");
+    assert.equal(row.status, event.data.object.status);
+    assert.doesNotMatch(JSON.stringify(calls[0].body), /no-guardar/);
+  }
+});
+
+test("minimización: una sesión sin datos del cliente no falla ni inventa campos", () => {
+  const { row } = mapEvent({ type: "checkout.session.expired", data: { object: { id: "cs_2", customer_details: null, metadata: { platform: "legalprevent" } } } });
+  assert.deepEqual(row.payload, {});
+});
+
+test("cuenta compartida: lo que no lleva la marca de LegalPrevent no se guarda", async () => {
+  for (const metadata of [{ platform: "otra", plan: "growth" }, { plan: "growth" }, {}, null]) {
+    const events = [
+      { ...checkoutFull, data: { object: { ...checkoutFull.data.object, metadata } } },
+      { ...subscriptionCreated, data: { object: { ...subscriptionCreated.data.object, metadata } } },
+      { ...invoicePaid, data: { object: { ...invoicePaid.data.object, parent: { subscription_details: { subscription: "sub_123", metadata } } } } },
+    ];
+    for (const event of events) {
+      const { calls, deps } = setup();
+      const payload = JSON.stringify(event);
+      assert.equal((await handleRequest(post(payload, sign(payload)), deps)).status, 200);
+      assert.equal(calls[0].body.p_kind, "ignored");
+      assert.deepEqual(calls[0].body.p_row, {});
+    }
   }
 });
