@@ -256,6 +256,8 @@ test("rollback de PR1c: retira las funciones, conserva registros y se puede reap
 // PR1d · webhook de Stripe
 // ---------------------------------------------------------------------------
 const PR1D = `${ROOT}supabase/migrations/20260928_stripe_webhook.sql`;
+// Redefine la misma función: se aplica siempre después de PR1D, como en producción.
+const PR1D_MINIMO = `${ROOT}supabase/migrations/20261227_stripe_payload_minimo.sql`;
 const PR1D_ROLLBACK = `${ROOT}supabase/rollback/20260928_stripe_webhook_down.sql`;
 const RECORD = "public.stripe_record_event(text,text,timestamp with time zone,text,jsonb)";
 const verifyPr1d = () => result("lab", VERIFY_PR1D);
@@ -263,6 +265,8 @@ const verifyPr1d = () => result("lab", VERIFY_PR1D);
 test("la migración de PR1d se puede reaplicar y verify_pr1d_migration.sql supera todos los bloques", () => {
   psqlFile("lab", PR1D);
   psqlFile("lab", PR1D);
+  psqlFile("lab", PR1D_MINIMO);
+  psqlFile("lab", PR1D_MINIMO);
   assert.equal(verifyPr1d(), "OK: verificación PR1d superada");
   assert.equal(verifyPr1c(), "OK: verificación PR1c superada", "PR1d no rompe PR1c");
   assert.equal(verifyPr1a(), "OK: verificación PR1a superada", "PR1d no rompe PR1a");
@@ -297,6 +301,7 @@ test("rollback de PR1d: retira la función, conserva el registro de eventos y se
     assert.equal(psql("lab", "select count(*) from private.stripe_events where event_id = 'evt_rollback'"), "1");
   } finally {
     psqlFile("lab", PR1D);
+    psqlFile("lab", PR1D_MINIMO);
     psql("lab", "delete from private.stripe_events where event_id = 'evt_rollback';");
   }
   assert.equal(verifyPr1d(), "OK: verificación PR1d superada");

@@ -77,10 +77,48 @@ const stripeId = (value: unknown) => {
 const isoFromSeconds = (seconds: unknown) =>
   typeof seconds === "number" && seconds > 0 ? new Date(seconds * 1000).toISOString() : null;
 
+// Minimización (art. 5.1.c RGPD): nunca se guarda el objeto íntegro de Stripe. Solo la lista blanca que
+// el CRM lee de `payload` (crm/src/app.js) para dar de alta al cliente. Todo lo demás va en columnas propias.
+const text = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+const compact = (fields: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
+
+export function checkoutPayload(object: StripeObject): Record<string, unknown> {
+  const details = object.customer_details || {};
+  const address = details.address || {};
+  const taxId = text(details.tax_ids?.[0]?.value);
+  const postal = compact({
+    line1: text(address.line1),
+    line2: text(address.line2),
+    postal_code: text(address.postal_code),
+    city: text(address.city),
+    country: text(address.country),
+  });
+  const customer = compact({
+    name: text(details.name),
+    email: text(details.email),
+    address: Object.keys(postal).length ? postal : undefined,
+    tax_ids: taxId ? [{ value: taxId }] : undefined,
+  });
+  const plan = text(object.metadata?.plan);
+  return compact({
+    customer_details: Object.keys(customer).length ? customer : undefined,
+    metadata: plan ? { plan } : undefined,
+    expires_at: typeof object.expires_at === "number" ? object.expires_at : undefined,
+  });
+}
+
+// La cuenta de Stripe la comparten LegalPrevent y otra plataforma de la misma sociedad. Las compras de LegalPrevent
+// llevan `platform=legalprevent` en la sesión y en la suscripción (la factura copia la marca de su suscripción).
+// Sin esa marca no se guardan datos: solo consta que el evento llegó.
+const isOwnPlatform = (object: StripeObject) =>
+  (object.metadata?.platform ?? object.parent?.subscription_details?.metadata?.platform ?? object.subscription_details?.metadata?.platform) === "legalprevent";
+
 // Traduce el evento a la fila que guarda stripe_record_event.
 export function mapEvent(event: { type?: string; data?: { object?: StripeObject } }): { kind: Kind; row: Record<string, unknown> } {
   const object: StripeObject = event.data?.object || {};
   const type = event.type || "";
+  if (!isOwnPlatform(object)) return { kind: "ignored", row: {} };
 
   if (type.startsWith("checkout.session.")) {
     return {
@@ -93,7 +131,7 @@ export function mapEvent(event: { type?: string; data?: { object?: StripeObject 
         status: object.status || null,
         payment_status: object.payment_status || null,
         customer_email: object.customer_details?.email || object.customer_email || null,
-        payload: object,
+        payload: checkoutPayload(object),
       },
     };
   }
@@ -111,7 +149,7 @@ export function mapEvent(event: { type?: string; data?: { object?: StripeObject 
         current_period_start: isoFromSeconds(item.current_period_start ?? object.current_period_start),
         current_period_end: isoFromSeconds(item.current_period_end ?? object.current_period_end),
         cancel_at_period_end: Boolean(object.cancel_at_period_end),
-        payload: object,
+        payload: {},
       },
     };
   }
@@ -128,7 +166,7 @@ export function mapEvent(event: { type?: string; data?: { object?: StripeObject 
         currency: object.currency || "eur",
         status: object.status || null,
         hosted_invoice_url: object.hosted_invoice_url || null,
-        payload: object,
+        payload: {},
       },
     };
   }
