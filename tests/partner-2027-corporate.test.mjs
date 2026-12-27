@@ -34,3 +34,11 @@ test("las rutas, metadatos y acuerdos existentes conservan su independencia", ()
   assert.match(read("index.html"), /Acuerdo de colaboración/);
   assert.match(read("precios/index.html"), /asesoramiento jurídico preventivo a Fullcro Abogados/);
 });
+
+test("las tres modalidades de Partner coinciden con el contrato LP-02 v1.1 en ES y EN", () => {
+  for (const page of ["partner/index.html", "en/partner/index.html", "precios/index.html"]) {
+    const rows = [...read(page).matchAll(/<tr><th scope="row">[^<]*<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map(m => m.slice(1).join("|"));
+    for (const row of ["79 €|199 €|349 €", "10|40|60", "20|80|120", "100|400|600", "3|10|15", "30|120|200"]) assert.ok(rows.includes(row), `${page}: ${row}`);
+  }
+  for (const page of pages) assert.doesNotMatch(read(page), /15 empresas cliente|15 client companies|150 trabajadores|150 active workers/, page);
+});

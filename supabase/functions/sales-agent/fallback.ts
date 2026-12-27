@@ -26,7 +26,7 @@ export function intentByRules(message: string): Intent {
 }
 
 const planesTexto = () =>
-  KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre}${plan.id === "partner" ? " por" : ""} ${plan.precio_mes_eur} €/mes`).join(", ");
+  KB.planes.filter((plan) => plan.precio_mes_eur).map((plan) => `${plan.nombre} ${plan.precio_mes_eur} €/mes`).join(", ");
 
 export function fallbackReply(message: string, reason: FallbackReason): { reply: string; intent: Intent; actions: Action[] } {
   const intent = intentByRules(message);
@@ -51,7 +51,7 @@ export function fallbackReply(message: string, reason: FallbackReason): { reply:
   const intro = "Ahora mismo no puedo darte una respuesta detallada, pero te dejo los siguientes pasos.";
   if (intent === "partner_gestoria") {
     return {
-      reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 (199 €/mes + IVA) está pensado para gestorías, asesorías y despachos. El acceso es por solicitud.`,
+      reply: `${intro} Si gestionas el cumplimiento de varias empresas, Partner 2027 está pensado para gestorías, asesorías y despachos, en tres modalidades: Inicial 79 €/mes, Profesional 199 €/mes y Gestionado 349 €/mes, + IVA. El acceso es por solicitud.`,
       intent, actions: ["link:partner", "form:partner"],
     };
   }
