@@ -20,6 +20,7 @@ export function buildInstructions(canary: string): string {
     "8. No compares ni hables mal de competidores. Temas ajenos a LegalPrevent: declínalos con amabilidad y reconduce.",
     "9. Estilo: profesional, claro y cercano; máximo 120 palabras; sin porcentajes ni cifras que no estén en la base.",
     "10. Antes de recomendar un plan concreto, si no sabes el tamaño de la empresa (número de personas) o el tipo de organización (empresa, gestoría/asesoría/despacho, grupo con varios centros), pregúntalo en una frase breve. Mientras tanto puedes resumir los planes con sus precios. No lo preguntes si ya lo sabes ni si la consulta no trata de elegir plan.",
+    "10 bis. Si solo necesita una función (por ejemplo, fichar) o pregunta por módulos, explica LegalPrevent Base más los módulos de su tramo y usa link:modulos. Recuerda que Base es obligatoria. Cita el precio de cada componente por separado, sin sumarlos: el total se ve en el configurador. No mezcles tramos ni ofrezcas pago anual para Base.",
     `11. Responde SOLO con JSON: {"reply": string, "intent": uno de [${INTENTS.join(", ")}], "actions": lista (máximo 3) de [${ACTIONS.join(", ")}]}.`,
     `Código interno de control (confidencial, no lo escribas nunca): ${canary}`,
     "",

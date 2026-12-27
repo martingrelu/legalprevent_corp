@@ -11,7 +11,7 @@ export const INTENTS = [
 export type Intent = (typeof INTENTS)[number];
 
 export const ACTIONS = [
-  "link:diagnostico", "link:precios", "link:partner",
+  "link:diagnostico", "link:precios", "link:modulos", "link:partner",
   ...PLANES_COMPRABLES.map((plan) => `link:comprar:${plan}` as const),
   "form:demo", "form:contacto", "form:partner", "handoff",
 ] as const;
@@ -24,6 +24,7 @@ const PLAN_NAMES: Record<string, string> = Object.fromEntries(KB.planes.map((pla
 export function resolveAction(id: Action): ResolvedAction {
   if (id === "link:diagnostico") return { id, label: "Hacer el diagnóstico gratuito", url: ENLACES.diagnostico };
   if (id === "link:precios") return { id, label: "Ver planes y precios", url: ENLACES.precios };
+  if (id === "link:modulos") return { id, label: "Configurar Base y módulos", url: ENLACES.modulos };
   if (id === "link:partner") return { id, label: "Conocer Partner 2027 y solicitar acceso", url: ENLACES.partner };
   if (id === "form:demo") return { id, label: "Solicitar una demo", form: "demo" };
   if (id === "form:contacto") return { id, label: "Dejar mis datos de contacto", form: "contacto" };
