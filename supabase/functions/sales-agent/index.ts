@@ -19,6 +19,7 @@
 // liquidación → registro (privado: turno; público: evento anónimo) → respuesta.
 // La clave del proveedor y la service role nunca salen de aquí.
 import { type Action, ensureLegalContact, resolveAction } from "./actions.ts";
+import { ensureCommercialAdvice } from "./advice.ts";
 import { deliverAlerts } from "./alerts.ts";
 import { AI_DISCLOSURE, fallbackReply, type FallbackReason } from "./fallback.ts";
 import { detectInjection } from "./guard.ts";
@@ -319,6 +320,9 @@ export async function handleRequest(request: Request, deps: Deps): Promise<Respo
             const fromModel = actions.slice(0, 3);
             actions = ensureLegalContact(intent, fromModel);
             if (actions.length > fromModel.length) filters.actions_added = actions.slice(fromModel.length);
+            const advice = ensureCommercialAdvice(redacted.text, intent, reply, actions, state.t.filter((t) => t.r === "a").map((t) => t.x));
+            ({ reply, actions } = advice);
+            if (advice.added) filters.advice_added = advice.added;
           } else {
             fallback("invalid_output");
           }
