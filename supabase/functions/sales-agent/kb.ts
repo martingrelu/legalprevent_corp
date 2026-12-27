@@ -14,7 +14,7 @@
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "matrix-2027.5",
+  version: "matrix-2027.6",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -68,6 +68,7 @@ export const KB = {
     prestaciones: [
       "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los límites de trabajadores y establecimientos.",
       "Starter, Pyme, Business y Partner incluyen diagnóstico completo y expediente documental.",
+      "Starter ya incluye diagnóstico, expediente, 5 documentos al mes y registro de jornada: para eso no hay que añadir módulos.",
       "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
       "Pyme incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
       "Business incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte prioritario.",
@@ -90,7 +91,7 @@ export const KB = {
       "Hasta 10 empresas cliente: Partner Inicial.",
       "De 11 a 40 empresas cliente: Partner Profesional.",
       "De 41 a 60 empresas cliente: Partner Gestionado.",
-      "Más de 60 empresas cliente: contacto con el equipo.",
+      "Más de 60 empresas cliente: no encaja ninguna modalidad publicada; contacto con el equipo.",
       "Es orientativo: también cuentan los establecimientos y trabajadores de toda la cartera. Academy, evaluación de IA e informes de implantación empiezan en Profesional; la asistencia tecnológica, en Gestionado.",
     ],
     alcance:
