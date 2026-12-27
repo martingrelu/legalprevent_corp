@@ -12,7 +12,7 @@
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "matrix-2027.2",
+  version: "matrix-2027.3",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -33,8 +33,14 @@ export const KB = {
     { id: "business", nombre: "Business", estado: "confirmado" as Estado, precio_mes_eur: 149,
       descripcion: "Mayor cobertura, seguimiento continuo y soporte prioritario.",
       url_contratar: "https://legalprevent.legal/comprar?plan=business" },
-    { id: "partner", nombre: "Partner 2027", estado: "confirmado" as Estado, precio_mes_eur: 199,
-      descripcion: "Para gestorías, asesorías y despachos profesionales que gestionan el cumplimiento de su cartera de empresas cliente desde un único entorno. Acceso por solicitud, tras una breve valoración.",
+    { id: "partner_inicial", nombre: "Partner Inicial", estado: "confirmado" as Estado, precio_mes_eur: 79,
+      descripcion: "Para pequeños despachos y profesionales independientes. Cartera multiempresa, solo mensual. Acceso por solicitud, tras una breve valoración.",
+      url_info: "https://legalprevent.com/partner/" },
+    { id: "partner_profesional", nombre: "Partner Profesional", estado: "confirmado" as Estado, precio_mes_eur: 199,
+      descripcion: "Para asesorías, gestorías y despachos con una cartera consolidada. Solo mensual. Acceso por solicitud, tras una breve valoración.",
+      url_info: "https://legalprevent.com/partner/" },
+    { id: "partner_gestionado", nombre: "Partner Gestionado", estado: "confirmado" as Estado, precio_mes_eur: 349,
+      descripcion: "Para organizaciones que necesitan acompañamiento tecnológico en el uso de la plataforma. Solo mensual. Acceso por solicitud, tras una breve valoración.",
       url_info: "https://legalprevent.com/partner/" },
     { id: "enterprise", nombre: "Enterprise", estado: "confirmado" as Estado, precio_mes_eur: null,
       descripcion: "Solución a medida para grupos, múltiples centros y necesidades avanzadas. Precio a consultar.",
@@ -53,7 +59,9 @@ export const KB = {
       Starter: { empresas: 1, establecimientos: 1, trabajadores: 12, administradores: 1, documentos_mes: 5, sistemas_ia: 0 },
       Pyme: { empresas: 1, establecimientos: 3, trabajadores: 35, administradores: 3, documentos_mes: 15, sistemas_ia: 1 },
       Business: { empresas: 1, establecimientos: 10, trabajadores: 100, administradores: 8, documentos_mes: 40, sistemas_ia: 5 },
-      "Partner 2027": { empresas: 15, establecimientos: 30, trabajadores: 150, administradores: 10, documentos_mes: 60, sistemas_ia: 15 },
+      "Partner Inicial": { empresas: 10, establecimientos: 20, trabajadores: 100, administradores: 3, documentos_mes: 30, sistemas_ia: 0 },
+      "Partner Profesional": { empresas: 40, establecimientos: 80, trabajadores: 400, administradores: 10, documentos_mes: 120, sistemas_ia: 20 },
+      "Partner Gestionado": { empresas: 60, establecimientos: 120, trabajadores: 600, administradores: 15, documentos_mes: 200, sistemas_ia: 30 },
     },
     prestaciones: [
       "Registro de jornada incluido en todos los planes, sin coste adicional, dentro de los límites de trabajadores y establecimientos.",
@@ -61,14 +69,17 @@ export const KB = {
       "Starter incluye Intelligence básico (consulta) y soporte estándar. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
       "Pyme incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte estándar.",
       "Business incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte prioritario.",
-      "Partner incluye Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación, gestión multiempresa y soporte prioritario. Todos sus límites son agregados para la cartera.",
+      "Partner Inicial incluye gestión multiempresa, Intelligence básico (consulta) y soporte de autoservicio. No incluye Academy, evaluación de sistemas de IA ni informes de implantación.",
+      "Partner Profesional incluye gestión multiempresa, Intelligence completo, Academy, evaluación de IA dentro del límite, informes de implantación y soporte técnico limitado.",
+      "Partner Gestionado añade a lo de Profesional soporte prioritario y hasta 4 horas al mes de asistencia tecnológica sobre el uso de la plataforma. No incluye servicios jurídicos y las horas no usadas no se acumulan.",
+      "Los límites de Partner son agregados para toda la cartera.",
       "Enterprise tiene condiciones y límites a medida. Las suscripciones existentes mantienen sus condiciones contratadas.",
     ],
   },
   partner_2027: {
     estado: "confirmado" as Estado,
     hechos: [
-      "LegalPrevent Partner 2027 tiene un precio de 199 €/mes + IVA aplicable y modalidad mensual.",
+      "LegalPrevent Partner 2027 tiene tres modalidades, solo con pago mensual: Inicial 79 €/mes, Profesional 199 €/mes y Gestionado 349 €/mes, más IVA aplicable.",
       "El acceso es por solicitud, tras una breve valoración. Enviar una solicitud no supone compromiso ni cobro.",
       "Se respetan los compromisos y las suscripciones existentes.",
       "Se puede empezar con algunas empresas y ampliar progresivamente.",

@@ -2823,3 +2823,13 @@ select {
   #lp-agent .lpa-launcher .lpa-mascot { width: 30px; height: 30px; }
   #lp-agent .lpa-launcher:hover, #lp-agent .lpa-launcher:focus-visible { opacity: 1; }
 }
+
+/* Modalidades de Partner */
+.partner-tier-price strong { font-size: 1.9rem; color: var(--blue-dark); }
+.partner-tier-table { max-width: 100%; overflow-x: auto; border: 1px solid #d8e1ed; border-radius: 16px; background: white; }
+.partner-tier-table table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; line-height: 1.5; }
+.partner-tier-table caption { padding: 1rem; text-align: left; font-weight: 800; }
+.partner-tier-table th, .partner-tier-table td { padding: .75rem 1rem; border-top: 1px solid #d8e1ed; vertical-align: top; }
+.partner-tier-table thead th { background: #f1f5fb; }
+.partner-tier-table:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.partner-tiers .legal-note { margin-top: 1rem; }
