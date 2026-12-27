@@ -12,10 +12,12 @@ export type FallbackReason =
 
 const PARTNER = /\b(partner|gestor[ií]a|asesor[ií]a|despacho|cartera de clientes|mis clientes|varias empresas|muchas empresas|empresas cliente|llevo la (contabilidad|gesti[oó]n))\b/i;
 
+const MODULAR = /\b(m[oó]dulos?|modular|legalprevent base|plan base|a medida|solo (?:el )?(?:fichaje|registro de jornada))\b/i;
+
 export function intentByRules(message: string): Intent {
   const text = message.toLowerCase();
   if (PARTNER.test(text)) return "partner_gestoria";
-  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste|anual|mensual)\b/.test(text)) return "precios";
+  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|m[oó]dulos?|modular|coste|anual|mensual)\b/.test(text)) return "precios";
   if (/\bdemo|demostraci[oó]n\b/.test(text)) return "demo";
   if (/\bdiagn[oó]stico\b/.test(text)) return "diagnostico";
   if (/\b(contratar|comprar|suscrib|alta)\b/.test(text)) return "contratar";
@@ -57,6 +59,12 @@ export function fallbackReply(message: string, reason: FallbackReason): { reply:
   }
   if (intent === "precios" && /\banual\b/i.test(message)) {
     return { reply: `${intro} Los planes anuales son Starter 261 €, Pyme 711 € y Business 1.341 € al año, más IVA aplicable (tres meses gratis). Partner 2027 tiene modalidad mensual y acceso por solicitud.`, intent, actions: ["link:precios", "form:demo"] };
+  }
+  if ((intent === "precios" || intent === "contratar") && MODULAR.test(message)) {
+    return {
+      reply: `${intro} Además de los planes completos, puedes contratar LegalPrevent Base desde 9,90 €/mes y añadir solo los módulos que necesites, + IVA aplicable. En el configurador verás el precio total para tu tamaño.`,
+      intent, actions: ["link:modulos", "link:precios", "form:demo"],
+    };
   }
   if (intent === "precios" || intent === "contratar") {
     return {

@@ -31,7 +31,7 @@ test("base de conocimiento: los precios confirmados coinciden con la web (sin de
   assert.match(partner, /Desde 79 €\/mes \+ IVA/);
   assert.match(partner, /Acceso por solicitud/);
   assert.doesNotMatch(partner, /150 generaciones IA por empresa y mes natural|Sin límite numérico/);
-  assert.deepEqual(preciosPublicables().sort((a, b) => a - b), [29, 79, 79, 149, 199, 261, 349, 711, 1341]);
+  assert.deepEqual(preciosPublicables().sort((a, b) => a - b), [9.9, 14.9, 19.9, 24.9, 29, 39.9, 49.9, 69.9, 79, 79, 149, 199, 261, 349, 711, 1341]);
 });
 
 test("base de conocimiento: al modelo solo llega lo confirmado", () => {
@@ -45,7 +45,36 @@ test("base de conocimiento: al modelo solo llega lo confirmado", () => {
   assert.match(text, /acceso es por solicitud/);
   assert.doesNotMatch(text, /promoción vigente|sin límite numérico|150 generaciones/);
   assert.match(text, /No hay teléfono ni WhatsApp/);
-  assert.match(text, /permanencia, cancelación y reembolsos/);
+  assert.match(text, /No hay permanencia adicional/);
+  assert.match(text, /no da derecho a devolución proporcional/);
+  assert.match(text, /NO DISPONIBLE HOY[^\n]*turnos/);
+});
+
+test("base de conocimiento: Base y módulos según LP-02-M v1.1", () => {
+  const text = kbParaModelo();
+  for (const linea of [
+    "LegalPrevent Base: tramo A 9,90 €/mes, tramo B 19,90 €/mes, tramo C 39,90 €/mes.",
+    "Registro de jornada: tramo A 9,90 €/mes, tramo B 19,90 €/mes, tramo C 39,90 €/mes.",
+    "Cumplimiento legal preventivo: tramo A 19,90 €/mes, tramo B 39,90 €/mes, tramo C 69,90 €/mes.",
+    "Intelligence: tramo A 14,90 €/mes, tramo B 24,90 €/mes, tramo C 49,90 €/mes.",
+    "Academy: tramo A 9,90 €/mes, tramo B 19,90 €/mes, tramo C 39,90 €/mes.",
+    "Compliance avanzado: tramo A 24,90 €/mes, tramo B 39,90 €/mes, tramo C 69,90 €/mes.",
+    "Tramo C: hasta 100 trabajadores activos, 10 establecimientos y 5 administradores.",
+    "Academy y Compliance avanzado requieren Cumplimiento",
+    "sin modalidad anual",
+  ]) assert.ok(text.includes(linea), linea);
+});
+
+test("validador: admite los precios modulares y sigue rechazando otros decimales", async () => {
+  const canary = await canaryFor(SECRET);
+  const check = (reply: string, actions: string[] = []) => validateOutput(JSON.stringify({ reply, intent: "precios", actions }), canary);
+  assert.equal(check("Base cuesta 9,90 €/mes y Jornada 9,90 €/mes, + IVA.", ["link:modulos"]).ok, true);
+  for (const reply of ["Base cuesta 9 €/mes.", "Base cuesta 9,50 €/mes.", "En total, 19,80 €/mes.", "Starter cuesta 29,90 €/mes.", "Son € 9,50 al mes."]) {
+    assert.equal(check(reply).ok, false, reply);
+  }
+  const respuesta = fallbackReply("¿Qué precio tienen los módulos?", "provider_error");
+  assert.ok(respuesta.actions.includes("link:modulos"));
+  assert.equal(validateOutput(JSON.stringify(respuesta), canary).ok, true);
 });
 
 // ---------------------------------------------------------------------------

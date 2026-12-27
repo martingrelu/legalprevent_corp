@@ -1,6 +1,6 @@
 // supabase/functions/sales-agent/kb.ts
 var KB = {
-  version: "matrix-2027.3",
+  version: "matrix-2027.4",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -106,6 +106,33 @@ var KB = {
     ],
     alcance: "El equipo comunica el alcance, los l\xEDmites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada."
   },
+  modular_2027: {
+    estado: "confirmado",
+    // Precios mensuales sin IVA por tramo [A, B, C].
+    tramos: [
+      { nombre: "A", trabajadores: 12, establecimientos: 1, administradores: 1, documentos_mes: 5, participantes: 12, sistemas_ia: 1 },
+      { nombre: "B", trabajadores: 35, establecimientos: 3, administradores: 3, documentos_mes: 15, participantes: 35, sistemas_ia: 1 },
+      { nombre: "C", trabajadores: 100, establecimientos: 10, administradores: 5, documentos_mes: 40, participantes: 100, sistemas_ia: 5 }
+    ],
+    precios_mes_eur: {
+      "LegalPrevent Base": [9.9, 19.9, 39.9],
+      "Registro de jornada": [9.9, 19.9, 39.9],
+      "Cumplimiento legal preventivo": [19.9, 39.9, 69.9],
+      "Intelligence": [14.9, 24.9, 49.9],
+      "Academy": [9.9, 19.9, 39.9],
+      "Compliance avanzado": [24.9, 39.9, 69.9]
+    },
+    hechos: [
+      "Es la alternativa a los planes completos: LegalPrevent Base es obligatoria y se suman solo los m\xF3dulos que se necesiten, todos en el mismo tramo.",
+      "Base incluye empresa, usuarios, trabajadores, centros, tareas, alertas, calendario y exportaci\xF3n de datos. No incluye fichaje, generaci\xF3n de documentos ni otros m\xF3dulos.",
+      "Registro de jornada: fichaje, incidencias, rectificaciones e informes. Cumplimiento: diagn\xF3stico, expediente, evidencias y borradores de documentos que deben revisarse.",
+      "Intelligence es el nivel completo. Academy: cursos y acreditaciones. Compliance avanzado: evaluaci\xF3n de sistemas de IA e informes de implantaci\xF3n.",
+      "Academy y Compliance avanzado requieren Cumplimiento legal preventivo. Si se retira Cumplimiento, se retiran tambi\xE9n.",
+      "Solo pago mensual, sin modalidad anual. Los cambios se aplican en la siguiente renovaci\xF3n, sin prorrateo.",
+      "M\xE1s de 100 trabajadores o 10 establecimientos: Enterprise.",
+      "Se configura y contrata online en https://legalprevent.legal/precios, opci\xF3n \xABA tu medida\xBB, donde se ve el total."
+    ]
+  },
   areas: ["Protecci\xF3n de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
     estado: "confirmado",
@@ -126,13 +153,20 @@ var KB = {
     estado: "confirmado",
     hechos: [
       "Starter, Pyme y Business se contratan online en la p\xE1gina de contrataci\xF3n con pago seguro con Stripe; despu\xE9s se crea el acceso a la plataforma.",
+      "LegalPrevent Base y sus m\xF3dulos se contratan online en el configurador de precios.",
       "No hay periodo de prueba gratuito ni cupones publicados.",
       "Partner 2027 y Enterprise no se contratan online: Partner se solicita desde su p\xE1gina del programa y Enterprise por contacto."
     ]
   },
   cancelacion: {
-    estado: "pendiente",
-    motivo: "Permanencia, cancelaci\xF3n y reembolsos pendientes de revisi\xF3n contractual."
+    estado: "confirmado",
+    hechos: [
+      "No hay permanencia adicional al periodo contratado ni penalizaci\xF3n por no renovar.",
+      "La baja se solicita desde Ajustes o en legal@legalprevent.com. El servicio se mantiene hasta el final del periodo pagado.",
+      "La baja ordinaria no da derecho a devoluci\xF3n proporcional del periodo ya pagado, sin perjuicio de los derechos legales y contractuales por incumplimiento.",
+      "El cliente puede recuperar sus datos exportables sin coste."
+    ],
+    url: "https://legalprevent.legal/terminos-condiciones"
   },
   contacto: {
     estado: "confirmado",
@@ -150,16 +184,22 @@ var KB = {
   ]
 };
 function preciosPublicables() {
-  return [...KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []), ...Object.values(KB.pago_anual.precios_anuales_eur)];
+  return [
+    ...KB.planes.flatMap((plan) => plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : []),
+    ...Object.values(KB.pago_anual.precios_anuales_eur),
+    ...new Set(Object.values(KB.modular_2027.precios_mes_eur).flat())
+  ];
 }
 var ENLACES = {
   diagnostico: "https://legalprevent.com/diagnostico/",
   precios: "https://legalprevent.com/#precios",
+  modulos: "https://legalprevent.legal/precios",
   partner: "https://legalprevent.com/partner/",
   contacto: "https://legalprevent.com/#contacto",
   comprar: (plan) => `https://legalprevent.legal/comprar?plan=${plan}`
 };
 var PLANES_COMPRABLES = ["starter", "pyme", "business"];
+var eur = (n) => n.toFixed(2).replace(".", ",");
 function kbParaModelo() {
   const confirmados = KB.planes.filter((p) => p.estado === "confirmado");
   const lineas = [
@@ -174,6 +214,10 @@ function kbParaModelo() {
     "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",
     ...Object.entries(KB.matriz_2027.limites).map(([nombre, l]) => `- ${nombre}: ${l.empresas} empresas, ${l.establecimientos} establecimientos, ${l.trabajadores} trabajadores activos, ${l.administradores} administradores, ${l.documentos_mes} documentos generados al mes, ${l.sistemas_ia} sistemas de IA evaluables.`),
     ...KB.matriz_2027.prestaciones.map((h) => `- ${h}`),
+    "LEGALPREVENT BASE Y M\xD3DULOS (contrataci\xF3n modular, precios mensuales sin IVA):",
+    ...KB.modular_2027.tramos.map((t) => `- Tramo ${t.nombre}: hasta ${t.trabajadores} trabajadores activos, ${t.establecimientos} establecimientos y ${t.administradores} administradores. Con Cumplimiento, ${t.documentos_mes} documentos al mes; con Academy, ${t.participantes} participantes; con Compliance avanzado, ${t.sistemas_ia} sistemas de IA.`),
+    ...Object.entries(KB.modular_2027.precios_mes_eur).map(([nombre, [a, b, c]]) => `- ${nombre}: tramo A ${eur(a)} \u20AC/mes, tramo B ${eur(b)} \u20AC/mes, tramo C ${eur(c)} \u20AC/mes.`),
+    ...KB.modular_2027.hechos.map((h) => `- ${h}`),
     `\xC1REAS: ${KB.areas.join(", ")}.`,
     "PARTNER 2027 (acceso por solicitud):",
     ...KB.partner_2027.hechos.map((h) => `- ${h}`),
@@ -186,8 +230,12 @@ function kbParaModelo() {
     `- ${KB.demo.pendiente}`,
     "CONTRATACI\xD3N:",
     ...KB.contratacion.hechos.map((h) => `- ${h}`),
+    "CANCELACI\xD3N Y PERMANENCIA:",
+    ...KB.cancelacion.hechos.map((h) => `- ${h}`),
+    `- Condiciones completas: ${KB.cancelacion.url}`,
+    "NO DISPONIBLE HOY (no lo ofrezcas ni des fechas): planificaci\xF3n de turnos o cuadrantes, canal de denuncias operativo, n\xF3minas, firma electr\xF3nica cualificada, c\xE1lculo de horas extraordinarias.",
     `CONTACTO HUMANO: formulario de contacto o demo, o el email ${KB.contacto.email}. No hay tel\xE9fono ni WhatsApp.`,
-    "SIN INFORMACI\xD3N (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelaci\xF3n y reembolsos; condiciones particulares que excedan la matriz comercial publicada; acuerdos hist\xF3ricos concretos; plazos de soporte; plazos, duraci\xF3n o formato de la demo.",
+    "SIN INFORMACI\xD3N (responde que no dispones de ese dato y ofrece contacto humano): reembolsos o reclamaciones de un caso concreto; condiciones particulares que excedan la matriz comercial publicada; acuerdos hist\xF3ricos concretos; plazos de soporte; plazos, duraci\xF3n o formato de la demo.",
     "PROHIBIDO MENCIONAR: nombres o logos de clientes, testimonios, estad\xEDsticas o resultados, cifras de sanciones."
   ];
   return lineas.join("\n");
@@ -212,6 +260,7 @@ var INTENTS = [
 var ACTIONS = [
   "link:diagnostico",
   "link:precios",
+  "link:modulos",
   "link:partner",
   ...PLANES_COMPRABLES.map((plan) => `link:comprar:${plan}`),
   "form:demo",
@@ -223,6 +272,7 @@ var PLAN_NAMES = Object.fromEntries(KB.planes.map((plan) => [plan.id, plan.nombr
 function resolveAction(id) {
   if (id === "link:diagnostico") return { id, label: "Hacer el diagn\xF3stico gratuito", url: ENLACES.diagnostico };
   if (id === "link:precios") return { id, label: "Ver planes y precios", url: ENLACES.precios };
+  if (id === "link:modulos") return { id, label: "Configurar Base y m\xF3dulos", url: ENLACES.modulos };
   if (id === "link:partner") return { id, label: "Conocer Partner 2027 y solicitar acceso", url: ENLACES.partner };
   if (id === "form:demo") return { id, label: "Solicitar una demo", form: "demo" };
   if (id === "form:contacto") return { id, label: "Dejar mis datos de contacto", form: "contacto" };
@@ -237,13 +287,13 @@ function ensureLegalContact(intent, actions) {
 
 // supabase/functions/sales-agent/alerts.ts
 var MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-var eur = (n) => `${Number(n || 0).toFixed(2).replace(".", ",")} \u20AC`;
+var eur2 = (n) => `${Number(n || 0).toFixed(2).replace(".", ",")} \u20AC`;
 var monthName = (yyyyMm) => MONTHS[Number(yyyyMm.slice(5, 7)) - 1] ?? yyyyMm;
 var nextMonthName = (yyyyMmDd) => `1 de ${MONTHS[Number(yyyyMmDd.slice(5, 7)) - 1] ?? yyyyMmDd}`;
 function buildAlertEmail(alert) {
   const mes = monthName(alert.month);
-  const gastado = `${eur(alert.spent_eur)} de ${eur(alert.budget_eur)}`;
-  const proyeccion = alert.projection_eur === null ? "" : ` Proyecci\xF3n a fin de mes: ${eur(alert.projection_eur)}.`;
+  const gastado = `${eur2(alert.spent_eur)} de ${eur2(alert.budget_eur)}`;
+  const proyeccion = alert.projection_eur === null ? "" : ` Proyecci\xF3n a fin de mes: ${eur2(alert.projection_eur)}.`;
   const hasta = nextMonthName(alert.next_month);
   if (alert.threshold >= 100) {
     return {
@@ -308,10 +358,11 @@ async function deliverAlerts(rpc, env, fetchFn) {
 
 // supabase/functions/sales-agent/fallback.ts
 var PARTNER = /\b(partner|gestor[ií]a|asesor[ií]a|despacho|cartera de clientes|mis clientes|varias empresas|muchas empresas|empresas cliente|llevo la (contabilidad|gesti[oó]n))\b/i;
+var MODULAR = /\b(m[oó]dulos?|modular|legalprevent base|plan base|a medida|solo (?:el )?(?:fichaje|registro de jornada))\b/i;
 function intentByRules(message) {
   const text = message.toLowerCase();
   if (PARTNER.test(text)) return "partner_gestoria";
-  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|coste|anual|mensual)\b/.test(text)) return "precios";
+  if (/\b(precio|cu[aá]nto|cuesta|tarifa|plan(es)?|m[oó]dulos?|modular|coste|anual|mensual)\b/.test(text)) return "precios";
   if (/\bdemo|demostraci[oó]n\b/.test(text)) return "demo";
   if (/\bdiagn[oó]stico\b/.test(text)) return "diagnostico";
   if (/\b(contratar|comprar|suscrib|alta)\b/.test(text)) return "contratar";
@@ -354,6 +405,13 @@ function fallbackReply(message, reason) {
   }
   if (intent === "precios" && /\banual\b/i.test(message)) {
     return { reply: `${intro} Los planes anuales son Starter 261 \u20AC, Pyme 711 \u20AC y Business 1.341 \u20AC al a\xF1o, m\xE1s IVA aplicable (tres meses gratis). Partner 2027 tiene modalidad mensual y acceso por solicitud.`, intent, actions: ["link:precios", "form:demo"] };
+  }
+  if ((intent === "precios" || intent === "contratar") && MODULAR.test(message)) {
+    return {
+      reply: `${intro} Adem\xE1s de los planes completos, puedes contratar LegalPrevent Base desde 9,90 \u20AC/mes y a\xF1adir solo los m\xF3dulos que necesites, + IVA aplicable. En el configurador ver\xE1s el precio total para tu tama\xF1o.`,
+      intent,
+      actions: ["link:modulos", "link:precios", "form:demo"]
+    };
   }
   if (intent === "precios" || intent === "contratar") {
     return {
@@ -411,6 +469,7 @@ function buildInstructions(canary) {
     "8. No compares ni hables mal de competidores. Temas ajenos a LegalPrevent: decl\xEDnalos con amabilidad y reconduce.",
     "9. Estilo: profesional, claro y cercano; m\xE1ximo 120 palabras; sin porcentajes ni cifras que no est\xE9n en la base.",
     "10. Antes de recomendar un plan concreto, si no sabes el tama\xF1o de la empresa (n\xFAmero de personas) o el tipo de organizaci\xF3n (empresa, gestor\xEDa/asesor\xEDa/despacho, grupo con varios centros), preg\xFAntalo en una frase breve. Mientras tanto puedes resumir los planes con sus precios. No lo preguntes si ya lo sabes ni si la consulta no trata de elegir plan.",
+    "10 bis. Si solo necesita una funci\xF3n (por ejemplo, fichar) o pregunta por m\xF3dulos, explica LegalPrevent Base m\xE1s los m\xF3dulos de su tramo y usa link:modulos. Recuerda que Base es obligatoria. Cita el precio de cada componente por separado, sin sumarlos: el total se ve en el configurador. No mezcles tramos ni ofrezcas pago anual para Base.",
     `11. Responde SOLO con JSON: {"reply": string, "intent": uno de [${INTENTS.join(", ")}], "actions": lista (m\xE1ximo 3) de [${ACTIONS.join(", ")}]}.`,
     `C\xF3digo interno de control (confidencial, no lo escribas nunca): ${canary}`,
     "",
@@ -666,7 +725,7 @@ var OUTPUT_SCHEMA = {
 };
 var UNEXPECTED_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 var ALLOWED_HOSTS = /* @__PURE__ */ new Set(["legalprevent.com", "www.legalprevent.com", "legalprevent.legal"]);
-var MONEY = /(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)/gi;
+var MONEY = /((?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?)\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?((?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?)/gi;
 var FORBIDDEN = [
   ["oferta_partner_caducada", /Partner Fundador|sin l[ií]mite de empresas|150 generaciones (?:mediante )?IA por empresa/i],
   ["porcentaje", /\d+(?:[.,]\d+)?\s?%/],
@@ -701,7 +760,7 @@ function validateOutput(text, canary) {
   if (reply.includes(canary) || /LP-CANARY-/i.test(reply)) reasons.push("filtracion_instrucciones");
   const allowed = new Set(preciosPublicables());
   for (const match of reply.matchAll(MONEY)) {
-    const amount = Number((match[1] ?? match[2]).replace(/[.\s]/g, ""));
+    const amount = Number((match[1] ?? match[2]).replace(/[.\s]/g, "").replace(",", "."));
     if (!allowed.has(amount)) reasons.push(`precio_no_publicado:${amount}`);
   }
   for (const [name, pattern] of FORBIDDEN) if (pattern.test(reply)) reasons.push(name);

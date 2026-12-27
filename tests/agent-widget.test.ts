@@ -45,12 +45,12 @@ test("nunca en /diagnostico/ ni en otras páginas, aunque se lance", () => {
 test("enlaces: solo LegalPrevent y contratación (https, sin trucos de dominio)", () => {
   for (const url of [
     "https://legalprevent.com/#precios", "https://legalprevent.com/diagnostico/", "https://www.legalprevent.com/partner/",
-    "https://legalprevent.legal/comprar?plan=pyme",
+    "https://legalprevent.legal/comprar?plan=pyme", "https://legalprevent.legal/precios",
   ]) assert.equal(W.isAllowedUrl(url), true, url);
   for (const url of [
     "http://legalprevent.com/", "https://legalprevent.com.evil.example/", "https://evil.example/?u=https://legalprevent.com/",
     "javascript:alert(1)", "data:text/html,hola", "//legalprevent.com/", "https://user@legalprevent.com/",
-    "https://legalprevent.com:8443/", "https://legalprevent.legal/otra", "https://legalprevent.legal/comprar?plan=pyme&x=1",
+    "https://legalprevent.com:8443/", "https://legalprevent.legal/otra", "https://legalprevent.legal/precios?x=1", "https://legalprevent.legal/precios#x", "https://legalprevent.legal/comprar?plan=pyme&x=1",
     "https://legalprevent.legal/comprar?plan=pyme#x", "https://legalprevent.legal/comprar?plan=partner", "https://legalprevent.legal/comprar?plan=enterprise", "https://sub.legalprevent.com/", "", null,
   ]) assert.equal(W.isAllowedUrl(url), false, String(url));
 });

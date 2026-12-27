@@ -60,7 +60,7 @@
     preview: "Vista previa",
   };
 
-  const ACTION_ID = /^(link:(diagnostico|precios|partner|comprar:[a-z]+)|form:(demo|contacto|partner)|handoff)$/;
+  const ACTION_ID = /^(link:(diagnostico|precios|modulos|partner|comprar:[a-z]+)|form:(demo|contacto|partner)|handoff)$/;
 
   // Solo destinos de LegalPrevent y de contratación (lista cerrada, PR2d).
   function isAllowedUrl(value) {
@@ -72,6 +72,7 @@
     }
     if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
     if (url.hostname === "legalprevent.com" || url.hostname === "www.legalprevent.com") return true;
+    if (url.hostname === "legalprevent.legal" && url.pathname === "/precios") return !url.search && !url.hash;
     return url.hostname === "legalprevent.legal" && url.pathname === "/comprar" && /^\?plan=(?:starter|pyme|business)$/.test(url.search) && !url.hash;
   }
 

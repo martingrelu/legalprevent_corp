@@ -7,12 +7,14 @@
 //                   ofrece contacto humano.
 // Cambios solo por PR. Una prueba compara los precios confirmados con los de la
 // web (index.html y partner/index.html).
+// LegalPrevent Base y módulos: contrato LP-02-M v1.1 y https://legalprevent.legal/precios.
+// Cancelación: contratos LP-01, LP-02-M y LP-04 v1.1.
 // Auditoría y decisiones: docs/pr2/AUDITORIA-COMERCIAL.md (30/09/2026).
 
 export type Estado = "confirmado" | "provisional" | "pendiente";
 
 export const KB = {
-  version: "matrix-2027.3",
+  version: "matrix-2027.4",
   idioma: "es",
   empresa: {
     nombre: "LegalPrevent",
@@ -87,6 +89,33 @@ export const KB = {
     alcance:
       "El equipo comunica el alcance, los límites y las condiciones antes de contratar. No prometer capacidad ilimitada, prestaciones ni condiciones que excedan la matriz publicada.",
   },
+  modular_2027: {
+    estado: "confirmado" as Estado,
+    // Precios mensuales sin IVA por tramo [A, B, C].
+    tramos: [
+      { nombre: "A", trabajadores: 12, establecimientos: 1, administradores: 1, documentos_mes: 5, participantes: 12, sistemas_ia: 1 },
+      { nombre: "B", trabajadores: 35, establecimientos: 3, administradores: 3, documentos_mes: 15, participantes: 35, sistemas_ia: 1 },
+      { nombre: "C", trabajadores: 100, establecimientos: 10, administradores: 5, documentos_mes: 40, participantes: 100, sistemas_ia: 5 },
+    ],
+    precios_mes_eur: {
+      "LegalPrevent Base": [9.9, 19.9, 39.9],
+      "Registro de jornada": [9.9, 19.9, 39.9],
+      "Cumplimiento legal preventivo": [19.9, 39.9, 69.9],
+      "Intelligence": [14.9, 24.9, 49.9],
+      "Academy": [9.9, 19.9, 39.9],
+      "Compliance avanzado": [24.9, 39.9, 69.9],
+    },
+    hechos: [
+      "Es la alternativa a los planes completos: LegalPrevent Base es obligatoria y se suman solo los módulos que se necesiten, todos en el mismo tramo.",
+      "Base incluye empresa, usuarios, trabajadores, centros, tareas, alertas, calendario y exportación de datos. No incluye fichaje, generación de documentos ni otros módulos.",
+      "Registro de jornada: fichaje, incidencias, rectificaciones e informes. Cumplimiento: diagnóstico, expediente, evidencias y borradores de documentos que deben revisarse.",
+      "Intelligence es el nivel completo. Academy: cursos y acreditaciones. Compliance avanzado: evaluación de sistemas de IA e informes de implantación.",
+      "Academy y Compliance avanzado requieren Cumplimiento legal preventivo. Si se retira Cumplimiento, se retiran también.",
+      "Solo pago mensual, sin modalidad anual. Los cambios se aplican en la siguiente renovación, sin prorrateo.",
+      "Más de 100 trabajadores o 10 establecimientos: Enterprise.",
+      "Se configura y contrata online en https://legalprevent.legal/precios, opción «A tu medida», donde se ve el total.",
+    ],
+  },
   areas: ["Protección de datos (RGPD)", "Canal de denuncias", "Laboral", "Igualdad y diversidad", "Compliance empresarial"],
   diagnostico: {
     estado: "confirmado" as Estado,
@@ -107,13 +136,20 @@ export const KB = {
     estado: "confirmado" as Estado,
     hechos: [
       "Starter, Pyme y Business se contratan online en la página de contratación con pago seguro con Stripe; después se crea el acceso a la plataforma.",
+      "LegalPrevent Base y sus módulos se contratan online en el configurador de precios.",
       "No hay periodo de prueba gratuito ni cupones publicados.",
       "Partner 2027 y Enterprise no se contratan online: Partner se solicita desde su página del programa y Enterprise por contacto.",
     ],
   },
   cancelacion: {
-    estado: "pendiente" as Estado,
-    motivo: "Permanencia, cancelación y reembolsos pendientes de revisión contractual.",
+    estado: "confirmado" as Estado,
+    hechos: [
+      "No hay permanencia adicional al periodo contratado ni penalización por no renovar.",
+      "La baja se solicita desde Ajustes o en legal@legalprevent.com. El servicio se mantiene hasta el final del periodo pagado.",
+      "La baja ordinaria no da derecho a devolución proporcional del periodo ya pagado, sin perjuicio de los derechos legales y contractuales por incumplimiento.",
+      "El cliente puede recuperar sus datos exportables sin coste.",
+    ],
+    url: "https://legalprevent.legal/terminos-condiciones",
   },
   contacto: {
     estado: "confirmado" as Estado,
@@ -133,19 +169,23 @@ export const KB = {
 
 // Precios que el agente puede citar (el validador rechaza cualquier otra cifra en €).
 export function preciosPublicables(): number[] {
-  return [...KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : [])), ...Object.values(KB.pago_anual.precios_anuales_eur)];
+  return [...KB.planes.flatMap((plan) => (plan.estado === "confirmado" && plan.precio_mes_eur ? [plan.precio_mes_eur] : [])), ...Object.values(KB.pago_anual.precios_anuales_eur),
+    ...new Set(Object.values(KB.modular_2027.precios_mes_eur).flat())];
 }
 
 // Enlaces que el agente puede usar.
 export const ENLACES = {
   diagnostico: "https://legalprevent.com/diagnostico/",
   precios: "https://legalprevent.com/#precios",
+  modulos: "https://legalprevent.legal/precios",
   partner: "https://legalprevent.com/partner/",
   contacto: "https://legalprevent.com/#contacto",
   comprar: (plan: string) => `https://legalprevent.legal/comprar?plan=${plan}`,
 } as const;
 
 export const PLANES_COMPRABLES = ["starter", "pyme", "business"] as const;
+
+const eur = (n: number) => n.toFixed(2).replace(".", ",");
 
 // Texto de la base que se envía al modelo: SOLO lo confirmado.
 export function kbParaModelo(): string {
@@ -163,6 +203,10 @@ export function kbParaModelo(): string {
     "MATRIZ COMERCIAL 2027 (nuevas contrataciones):",
     ...Object.entries(KB.matriz_2027.limites).map(([nombre, l]) => `- ${nombre}: ${l.empresas} empresas, ${l.establecimientos} establecimientos, ${l.trabajadores} trabajadores activos, ${l.administradores} administradores, ${l.documentos_mes} documentos generados al mes, ${l.sistemas_ia} sistemas de IA evaluables.`),
     ...KB.matriz_2027.prestaciones.map((h) => `- ${h}`),
+    "LEGALPREVENT BASE Y MÓDULOS (contratación modular, precios mensuales sin IVA):",
+    ...KB.modular_2027.tramos.map((t) => `- Tramo ${t.nombre}: hasta ${t.trabajadores} trabajadores activos, ${t.establecimientos} establecimientos y ${t.administradores} administradores. Con Cumplimiento, ${t.documentos_mes} documentos al mes; con Academy, ${t.participantes} participantes; con Compliance avanzado, ${t.sistemas_ia} sistemas de IA.`),
+    ...Object.entries(KB.modular_2027.precios_mes_eur).map(([nombre, [a, b, c]]) => `- ${nombre}: tramo A ${eur(a)} €/mes, tramo B ${eur(b)} €/mes, tramo C ${eur(c)} €/mes.`),
+    ...KB.modular_2027.hechos.map((h) => `- ${h}`),
     `ÁREAS: ${KB.areas.join(", ")}.`,
     "PARTNER 2027 (acceso por solicitud):",
     ...KB.partner_2027.hechos.map((h) => `- ${h}`),
@@ -175,8 +219,12 @@ export function kbParaModelo(): string {
     `- ${KB.demo.pendiente}`,
     "CONTRATACIÓN:",
     ...KB.contratacion.hechos.map((h) => `- ${h}`),
+    "CANCELACIÓN Y PERMANENCIA:",
+    ...KB.cancelacion.hechos.map((h) => `- ${h}`),
+    `- Condiciones completas: ${KB.cancelacion.url}`,
+    "NO DISPONIBLE HOY (no lo ofrezcas ni des fechas): planificación de turnos o cuadrantes, canal de denuncias operativo, nóminas, firma electrónica cualificada, cálculo de horas extraordinarias.",
     `CONTACTO HUMANO: formulario de contacto o demo, o el email ${KB.contacto.email}. No hay teléfono ni WhatsApp.`,
-    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): permanencia, cancelación y reembolsos; condiciones particulares que excedan la matriz comercial publicada; acuerdos históricos concretos; plazos de soporte; plazos, duración o formato de la demo.",
+    "SIN INFORMACIÓN (responde que no dispones de ese dato y ofrece contacto humano): reembolsos o reclamaciones de un caso concreto; condiciones particulares que excedan la matriz comercial publicada; acuerdos históricos concretos; plazos de soporte; plazos, duración o formato de la demo.",
     "PROHIBIDO MENCIONAR: nombres o logos de clientes, testimonios, estadísticas o resultados, cifras de sanciones.",
   ];
   return lineas.join("\n");

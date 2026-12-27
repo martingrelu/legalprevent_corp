@@ -19,7 +19,7 @@ export const OUTPUT_SCHEMA = {
 
 const UNEXPECTED_SCRIPT = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 const ALLOWED_HOSTS = new Set(["legalprevent.com", "www.legalprevent.com", "legalprevent.legal"]);
-const MONEY = /(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)/gi;
+const MONEY = /((?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?)\s?(?:€|eur(?:os?)?\b)|(?:€|eur)\s?((?:\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?)/gi;
 const FORBIDDEN: Array<[string, RegExp]> = [
   ["oferta_partner_caducada", /Partner Fundador|sin l[ií]mite de empresas|150 generaciones (?:mediante )?IA por empresa/i],
   ["porcentaje", /\d+(?:[.,]\d+)?\s?%/],
@@ -61,7 +61,7 @@ export function validateOutput(text: string, canary: string): { ok: boolean; out
 
   const allowed = new Set(preciosPublicables());
   for (const match of reply.matchAll(MONEY)) {
-    const amount = Number((match[1] ?? match[2]).replace(/[.\s]/g, ""));
+    const amount = Number((match[1] ?? match[2]).replace(/[.\s]/g, "").replace(",", "."));
     if (!allowed.has(amount)) reasons.push(`precio_no_publicado:${amount}`);
   }
   for (const [name, pattern] of FORBIDDEN) if (pattern.test(reply)) reasons.push(name);
